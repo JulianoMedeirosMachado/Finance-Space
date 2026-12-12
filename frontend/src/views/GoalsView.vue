@@ -16,6 +16,7 @@ import { money, dateLabel } from '../utils/format';
 import type { FinanceRecord, GoalSummary, RecordData, ResourceKind } from '../types';
 import RecordForm from '../components/RecordForm.vue';
 import ModalPanel from '../components/ModalPanel.vue';
+import TableScroll from '../components/TableScroll.vue';
 import SortableHeader from '../components/SortableHeader.vue';
 import { useTableSort, type SortColumns } from '../composables/useTableSort';
 
@@ -211,7 +212,7 @@ async function confirmDelete() {
       <strong>{{ money(selectedGoal.savedAmount) }}</strong
       ><span>{{ t('guardados de') }} {{ money(selectedGoal.targetAmount) }}</span>
     </div>
-    <div class="table-scroll">
+    <TableScroll>
       <table>
         <thead>
           <tr>
@@ -259,7 +260,7 @@ async function confirmDelete() {
       <div v-if="!contributions.length" class="empty-state compact">
         <p>{{ t('Nenhum aporte registrado nesta meta ainda.') }}</p>
       </div>
-    </div>
+    </TableScroll>
     <template #footer
       ><button class="button secondary" @click="selectedId = ''">{{ t('Fechar') }}</button
       ><button class="button primary" @click="addContribution(selectedId)">

@@ -52,7 +52,7 @@ export class AuthController {
   }
   @Get('me')
   me(@Req() request: Request) {
-    return this.auth.findUser(request.cookies.finance_session);
+    return this.auth.requestUser(request);
   }
   @Patch('preferences')
   updatePreferences(@Body() body: unknown, @Req() request: Request) {
@@ -64,11 +64,15 @@ export class AuthController {
       .strict()
       .refine((value) => value.language !== undefined || value.currency !== undefined)
       .parse(body);
-    return this.auth.updatePreferences(request.cookies.finance_session, input);
+    return this.auth.updatePreferences(
+      request.cookies.finance_session,
+      input,
+      request.get('X-Expected-User'),
+    );
   }
   @Post('logout')
   async logout(@Req() request: Request, @Res({ passthrough: true }) response: Response) {
-    await this.auth.logout(request.cookies.finance_session || '');
+    await this.auth.logout(request.cookies.finance_session || '', request.get('X-Expected-User'));
     response.clearCookie('finance_session', { path: '/' });
     return { success: true };
   }

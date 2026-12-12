@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
-import { api } from '../services/api';
+import { api, ApiError } from '../services/api';
 import type { Dashboard, FinanceRecord, RecordData, ResourceKind } from '../types';
 
 function currentMonth() {
@@ -32,8 +32,15 @@ export const useFinanceStore = defineStore('finance', () => {
         dashboard.value = summary;
       }
     } catch (failure) {
-      error.value =
-        failure instanceof Error ? failure.message : 'Não foi possível carregar os dados.';
+      if (version === loadVersion) {
+        if (failure instanceof ApiError && failure.status === 500) {
+          error.value =
+            'Não foi possível atualizar os dados financeiros. Tente novamente em alguns instantes.';
+        } else {
+          error.value =
+            failure instanceof Error ? failure.message : 'Não foi possível carregar os dados.';
+        }
+      }
     } finally {
       if (version === loadVersion) {
         loading.value = false;
@@ -76,6 +83,8 @@ export const useFinanceStore = defineStore('finance', () => {
   }
   function reset() {
     loadVersion++;
+    loading.value = false;
+    month.value = currentMonth();
     records.value = [];
     dashboard.value = null;
     error.value = '';

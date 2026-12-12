@@ -1,4 +1,12 @@
 export const english: Record<string, string> = {
+  'Sua sessão mudou. Entre novamente.': 'Your session changed. Please sign in again.',
+  'Não foi possível exportar seus dados. Tente novamente.':
+    'Unable to export your data. Please try again.',
+  'Deslize para ver mais colunas': 'Swipe to see more columns',
+  'Não foi possível atualizar os dados financeiros. Tente novamente em alguns instantes.':
+    'Unable to refresh your financial data. Please try again in a moment.',
+  'O servidor está demorando para responder. Aguarde um momento e tente novamente.':
+    'The server is taking longer than usual to respond. Please wait a moment and try again.',
   'Moeda da conta': 'Account currency',
   Moeda: 'Currency',
   'Moeda atualizada.': 'Currency updated.',

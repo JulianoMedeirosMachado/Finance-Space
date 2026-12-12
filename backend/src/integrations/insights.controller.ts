@@ -13,12 +13,12 @@ export class InsightsController {
 
   @Get()
   async list(@Req() request: Request) {
-    return this.insights.list((await this.auth.findUser(request.cookies.finance_session)).id);
+    return this.insights.list((await this.auth.requestUser(request)).id);
   }
 
   @Post(':kind')
   async generate(@Req() request: Request, @Param('kind') kind: string) {
-    const user = await this.auth.findUser(request.cookies.finance_session);
+    const user = await this.auth.requestUser(request);
     return this.insights.generate(
       user.id,
       insightKindSchema.parse(kind),

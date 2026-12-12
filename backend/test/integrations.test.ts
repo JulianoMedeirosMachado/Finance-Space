@@ -233,6 +233,13 @@ test('AI adapter uses fixed HTTPS endpoints, minimal catalogs, JSON validation a
       recordedCashBalance: 10000,
     });
     assert.ok(!JSON.stringify(request.messages).includes(credential.apiKey));
+    await ai.insights(
+      credential,
+      { currency: 'USD', recordedCashBalance: 10000 },
+      'Brazilian Portuguese',
+    );
+    assert.match(request.messages[0].content, /hundredths of USD/);
+    assert.doesNotMatch(request.messages[0].content, /BRL|reais/);
     output = JSON.stringify({ amount: -100 });
     await assert.rejects(ai.insights(credential, {}, 'English'));
     await assert.rejects(ai.interpret(credential, 'bad input', [], 'English'));

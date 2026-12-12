@@ -7,6 +7,53 @@ import { join } from 'node:path';
 import { DatabaseService } from '../src/database/database.service';
 import { AuthService, hashToken } from '../src/auth/auth.service';
 import { FinanceService } from '../src/finance/finance.service';
+import nodemailer from 'nodemailer';
+
+test('password recovery responds before delivery and throttles concurrent requests per account', async (context) => {
+  const directory = await mkdtemp(join(tmpdir(), 'finance-reset-'));
+  const previous = process.env;
+  process.env = {
+    ...previous,
+    DATA_DIRECTORY: directory,
+    DATABASE_URL: '',
+    SMTP_HOST: 'smtp.example.test',
+    SMTP_FROM: 'sender@example.test',
+    APP_ORIGIN: 'https://example.test',
+  };
+  const database = new DatabaseService();
+  const sent: { to: string; text: string }[] = [];
+  context.mock.method(nodemailer, 'createTransport', () => ({
+    sendMail: async (mail: { to: string; text: string }) => {
+      sent.push(mail);
+    },
+  }));
+  try {
+    await database.onModuleInit();
+    const auth = new AuthService(database);
+    const first = await auth.register('First', 'first@example.test', 'test-password');
+    const second = await auth.register('Second', 'second@example.test', 'test-password');
+    const replies = await Promise.all(
+      [first.user.email, first.user.email, second.user.email, 'missing@example.test'].map((email) =>
+        auth.requestReset(email),
+      ),
+    );
+    assert.ok(replies.every((reply) => reply.message === replies[0].message));
+    assert.equal(sent.length, 0);
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    await database.transaction(async () => {});
+    assert.deepEqual(sent.map((mail) => mail.to).sort(), [first.user.email, second.user.email]);
+    const token = sent
+      .find((mail) => mail.to === first.user.email)!
+      .text.match(/token=([a-f0-9]{64})/)![1];
+    await auth.resetPassword(token, 'updated-password');
+    await assert.rejects(auth.findUser(first.token));
+    assert.equal((await auth.findUser(second.token)).id, second.user.id);
+  } finally {
+    await database.onModuleDestroy();
+    process.env = previous;
+    await rm(directory, { recursive: true });
+  }
+});
 
 test('accounts persist after a restart and reject cross-user references, edits and deletions', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'finance-space-test-'));

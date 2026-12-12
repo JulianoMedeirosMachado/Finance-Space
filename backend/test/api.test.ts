@@ -324,6 +324,42 @@ test(
         password: 'test-password-123',
       });
       const secondCookie = second.headers.get('set-cookie')!.split(';')[0];
+      const firstUser = await signup.json();
+      const headers = {
+        Cookie: secondCookie,
+        Origin: origin,
+        'X-Expected-User': firstUser.id,
+        'Content-Type': 'application/json',
+      };
+      for (const [path, method, data] of [
+        ['/auth/me', 'GET'],
+        ['/finance/export', 'GET'],
+        ['/finance/records', 'GET'],
+        ['/insights', 'GET'],
+        ['/integrations', 'GET'],
+        ['/auth/preferences', 'PATCH', { currency: 'USD' }],
+        ['/finance/records/accounts', 'POST', { name: 'Test', openingMonth: '2026-10' }],
+        ['/auth/logout', 'POST'],
+      ] as const) {
+        const stale = await fetch(origin + '/api' + path, {
+          headers,
+          method,
+          body: JSON.stringify(data),
+        });
+        assert.equal(stale.status, 401, path);
+      }
+      assert.equal(
+        (
+          await fetch(origin + '/api/finance/records', {
+            headers: { ...headers, Cookie: cookie },
+          })
+        ).status,
+        200,
+      );
+      assert.deepEqual(
+        await (await request('/finance/records', 'GET', undefined, secondCookie)).json(),
+        [],
+      );
       assert.equal(
         (await (await request('/auth/me', 'GET', undefined, secondCookie)).json()).currency,
         'BRL',

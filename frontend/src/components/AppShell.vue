@@ -28,17 +28,27 @@ import {
   Sparkles,
   RefreshCw,
 } from 'lucide-vue-next';
-import { useAuthStore } from '../stores/auth';
+import { sessionSignal, useAuthStore } from '../stores/auth';
 import { useFinanceStore } from '../stores/finance';
-import { usePrivacyStore } from '../stores/privacy';
+import { validMonth } from '../utils/format';
 const auth = useAuthStore();
 const finance = useFinanceStore();
-const privacy = usePrivacyStore();
 const route = useRoute();
 const router = useRouter();
+const hasCurrentData = computed(() => finance.dashboard?.month === finance.month);
 const mobileOpen = ref(false);
 const dark = ref(localStorage.getItem('finance-theme') !== 'light');
 let lastExternalRefresh = 0;
+function syncSession(event: StorageEvent) {
+  if (event.key === sessionSignal && auth.user) {
+    auth.clearSession(true);
+  }
+}
+function restorePage(event: PageTransitionEvent) {
+  if (event.persisted && auth.user) {
+    void finance.refresh();
+  }
+}
 function refreshAfterReturning() {
   if (
     document.visibilityState === 'visible' &&
@@ -51,10 +61,14 @@ function refreshAfterReturning() {
   }
 }
 onMounted(() => {
+  window.addEventListener('storage', syncSession);
+  window.addEventListener('pageshow', restorePage);
   document.addEventListener('visibilitychange', refreshAfterReturning);
   window.addEventListener('focus', refreshAfterReturning);
 });
 onUnmounted(() => {
+  window.removeEventListener('storage', syncSession);
+  window.removeEventListener('pageshow', restorePage);
   document.removeEventListener('visibilitychange', refreshAfterReturning);
   window.removeEventListener('focus', refreshAfterReturning);
 });
@@ -83,23 +97,15 @@ watch(
   { immediate: true },
 );
 watch(
-  () => auth.user?.id,
-  async (id) => {
-    finance.reset();
-    privacy.hide();
+  [() => auth.user?.id, () => finance.month],
+  ([id]) => {
     if (id) {
-      await finance.refresh();
+      void finance.refresh();
+    } else if (auth.sessionChanged && !route.meta.public) {
+      void router.replace('/login');
     }
   },
   { immediate: true },
-);
-watch(
-  () => finance.month,
-  () => {
-    if (auth.user) {
-      void finance.refresh();
-    }
-  },
 );
 watch(
   () => route.path,
@@ -108,16 +114,26 @@ watch(
     finance.message = '';
   },
 );
+function selectMonth(event: Event) {
+  const input = event.target as HTMLInputElement;
+  if (validMonth(input.value)) {
+    finance.month = input.value;
+  } else {
+    input.value = finance.month;
+  }
+}
 function changeMonth(delta: number) {
   const [year, month] = finance.month.split('-').map(Number);
   const date = new Date(year, month - 1 + delta, 1);
-  finance.month = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+  const next = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+  if (validMonth(next)) {
+    finance.month = next;
+  }
 }
 async function logout() {
   try {
     await auth.logout();
-    finance.reset();
-    await router.push('/login');
+    await router.replace('/login');
   } catch (error) {
     finance.error = error instanceof Error ? error.message : t('Não foi possível sair.');
   }
@@ -185,11 +201,15 @@ async function logout() {
           <div class="month-picker">
             <button class="icon-button" :aria-label="t('Mês anterior')" @click="changeMonth(-1)">
               <ChevronLeft :size="17" /></button
-            ><input v-model="finance.month" type="month" :aria-label="t('Competência')" /><button
-              class="icon-button"
-              :aria-label="t('Próximo mês')"
-              @click="changeMonth(1)"
-            >
+            ><input
+              :value="finance.month"
+              type="month"
+              min="1000-01"
+              max="9999-12"
+              :aria-label="t('Competência')"
+              @change="selectMonth"
+              @blur="selectMonth"
+            /><button class="icon-button" :aria-label="t('Próximo mês')" @click="changeMonth(1)">
               <ChevronRight :size="17" />
             </button>
           </div>
@@ -235,9 +255,18 @@ async function logout() {
           role="status"
           :aria-label="t('Carregando dados')"
         />
-        <RouterView :key="route.path" />
+        <div v-if="finance.loading && !hasCurrentData" class="page-skeleton" aria-hidden="true">
+          <div class="skeleton-title" />
+          <div class="stats-grid">
+            <div v-for="index in 4" :key="index" class="skeleton-card" />
+          </div>
+          <div class="skeleton-panel" />
+        </div>
+        <div v-if="finance.dashboard" v-show="hasCurrentData">
+          <RouterView :key="auth.user.id + route.path" />
+        </div>
       </main>
     </div>
   </template>
-  <RouterView v-else />
+  <RouterView v-else-if="route.meta.public" />
 </template>

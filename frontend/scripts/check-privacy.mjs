@@ -19,6 +19,8 @@ try {
   const { usePrivacyStore } = await server.ssrLoadModule('/src/stores/privacy.ts');
   const { useFinanceStore } = await server.ssrLoadModule('/src/stores/finance.ts');
   const pinia = createPinia();
+  const { setApiSession, api } = await server.ssrLoadModule('/src/services/api.ts');
+  setApiSession({ userId: 'test-owner', expire: () => assert.fail('Unexpected expired session') });
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [{ path: '/:pathMatch(.*)*', component: Overview }],
@@ -761,6 +763,7 @@ try {
   const requests = [];
   try {
     globalThis.fetch = async (url, options) => {
+      assert.equal(options.headers['X-Expected-User'], 'test-owner');
       requests.push(String(url));
       assert.equal(options.method, undefined);
       const data = String(url).includes('/records')
@@ -796,6 +799,44 @@ try {
     await render(InsightsPanel, { overview: insightsOverview, kind: 'monthly' }),
     /Seus insights estão desabilitados/,
   );
+  const { validMonth } = await server.ssrLoadModule('/src/utils/format.ts');
+  assert.ok(validMonth('2026-12'));
+  for (const month of ['', '2026-', '2026-00', '2026-13', '10000-01']) {
+    assert.equal(validMonth(month), false);
+  }
+  const { useAuthStore } = await server.ssrLoadModule('/src/stores/auth.ts');
+  const auth = useAuthStore(pinia);
+  try {
+    globalThis.fetch = async () =>
+      Response.json({ id: 'first', currency: 'USD', language: 'en-US' });
+    await auth.initialize();
+    privacy.hidden = false;
+    globalThis.fetch = async () => new Response('Service unavailable', { status: 502 });
+    await finance.refresh();
+    assert.match(finance.error, /taking longer than usual/);
+    assert.equal(auth.user.id, 'first');
+    assert.equal(finance.loading, false);
+    let finish;
+    const delayed = new Promise((resolve) => {
+      finish = resolve;
+    });
+    globalThis.fetch = () => delayed;
+    const pending = finance.refresh();
+    globalThis.fetch = async () => Response.json({ message: 'Expired' }, { status: 401 });
+    await assert.rejects(api('/integrations'), { status: 401 });
+    assert.equal(auth.user, null);
+    assert.equal(privacy.hidden, true);
+    assert.equal(finance.loading, false);
+    finish(Response.json([{ id: 'stale' }]));
+    await pending;
+    assert.deepEqual(finance.records, []);
+    assert.equal(finance.dashboard, null);
+    assert.equal(finance.error, '');
+    globalThis.fetch = () => assert.fail('An expired tab must not send a mutation');
+    await assert.rejects(api('/finance/records/accounts', { method: 'POST' }), { status: 401 });
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
   console.log(
     'Component checks passed: table sorting, privacy, goals, allowance reconciliation, escaped XSS payloads, CSV protection and Portuguese/English pages and forms.',
   );

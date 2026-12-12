@@ -3,6 +3,7 @@ import { t, language } from '../i18n';
 
 import { Tags, Users, History, Download, ShieldCheck, ChevronRight, Bot } from 'lucide-vue-next';
 import { useAuthStore } from '../stores/auth';
+import ExportButton from '../components/ExportButton.vue';
 import { computed, ref } from 'vue';
 import type { Language } from '../i18n';
 import { currency, currencies, type Currency } from '../utils/currency';
@@ -144,8 +145,6 @@ const settings = computed(() => [
         }}
       </p>
     </div>
-    <a class="button secondary" href="/api/finance/export" download>{{
-      t('Exportar meus dados')
-    }}</a>
+    <ExportButton>{{ t('Exportar meus dados') }}</ExportButton>
   </section>
 </template>

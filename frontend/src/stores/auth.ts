@@ -1,9 +1,12 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
-import { api, ApiError } from '../services/api';
+import { api, ApiError, setApiSession } from '../services/api';
+import { useFinanceStore } from './finance';
+import { usePrivacyStore } from './privacy';
 import { language, setLanguage, type Language } from '../i18n';
 import { setCurrency, type Currency } from '../utils/currency';
 
+export const sessionSignal = 'finance-session-change';
 interface User {
   id: string;
   name: string;
@@ -14,11 +17,34 @@ interface User {
 export const useAuthStore = defineStore('auth', () => {
   const user = ref<User | null>(null);
   const ready = ref(false);
+  const sessionChanged = ref(false);
+  const finance = useFinanceStore();
+  const privacy = usePrivacyStore();
+
+  function clearSession(changed = false) {
+    setApiSession(null);
+    user.value = null;
+    sessionChanged.value = changed;
+    privacy.hide();
+    finance.reset();
+    setCurrency('BRL');
+  }
+
+  function startSession(account: User) {
+    clearSession();
+    setApiSession({ userId: account.id, expire: () => clearSession(true) });
+    setLanguage(account.language);
+    setCurrency(account.currency);
+    user.value = account;
+  }
+
+  function notifyTabs() {
+    localStorage.setItem(sessionSignal, String(Date.now()));
+  }
+
   async function initialize() {
     try {
-      user.value = await api<User>('/auth/me');
-      setLanguage(user.value.language);
-      setCurrency(user.value.currency);
+      startSession(await api<User>('/auth/me'));
     } catch (error) {
       if (!(error instanceof ApiError && error.status === 401)) {
         throw error;
@@ -31,12 +57,12 @@ export const useAuthStore = defineStore('auth', () => {
     mode: 'login' | 'register',
     input: { name?: string; email: string; password: string },
   ) {
-    user.value = await api<User>(`/auth/${mode}`, {
+    const account = await api<User>(`/auth/${mode}`, {
       method: 'POST',
       body: JSON.stringify(mode === 'register' ? { ...input, language: language.value } : input),
     });
-    setLanguage(user.value.language);
-    setCurrency(user.value.currency);
+    startSession(account);
+    notifyTabs();
   }
   async function updateLanguage(language: Language) {
     user.value = await api<User>('/auth/preferences', {
@@ -55,9 +81,20 @@ export const useAuthStore = defineStore('auth', () => {
   }
   async function logout() {
     await api('/auth/logout', { method: 'POST' });
-    user.value = null;
-    setCurrency('BRL');
+    clearSession();
     setLanguage('pt-BR');
+    notifyTabs();
   }
-  return { user, ready, initialize, authenticate, updateLanguage, updateCurrency, logout };
+  return {
+    user,
+    ready,
+    sessionChanged,
+    clearSession,
+    notifyTabs,
+    initialize,
+    authenticate,
+    updateLanguage,
+    updateCurrency,
+    logout,
+  };
 });

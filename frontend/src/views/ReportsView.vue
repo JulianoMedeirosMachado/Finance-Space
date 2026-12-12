@@ -2,9 +2,11 @@
 import { t, language } from '../i18n';
 
 import { useFinanceStore } from '../stores/finance';
+import ExportButton from '../components/ExportButton.vue';
 import { money, monthLabel } from '../utils/format';
 import TrendChart from '../components/TrendChart.vue';
 import StatCard from '../components/StatCard.vue';
+import TableScroll from '../components/TableScroll.vue';
 import SortableHeader from '../components/SortableHeader.vue';
 import { computed } from 'vue';
 import { useTableSort, type SortColumns } from '../composables/useTableSort';
@@ -57,9 +59,7 @@ const {
       <h1>{{ t('Relatórios') }}</h1>
       <p>{{ t('Compare períodos e enxergue os compromissos que vêm pela frente.') }}</p>
     </div>
-    <a class="button secondary" href="/api/finance/export" download>{{
-      t('Exportar todos os dados')
-    }}</a>
+    <ExportButton>{{ t('Exportar todos os dados') }}</ExportButton>
   </div>
   <template v-if="finance.dashboard"
     ><div class="stats-grid three">
@@ -87,7 +87,7 @@ const {
         </div>
       </div>
       <TrendChart :items="finance.dashboard.trend" />
-      <div class="table-scroll">
+      <TableScroll>
         <table>
           <thead>
             <tr>
@@ -110,7 +110,7 @@ const {
             </tr>
           </tbody>
         </table>
-      </div>
+      </TableScroll>
     </section>
     <section class="panel">
       <div class="panel-heading">
@@ -119,7 +119,7 @@ const {
           <p>{{ monthLabel(finance.month) }}</p>
         </div>
       </div>
-      <div class="table-scroll">
+      <TableScroll>
         <table>
           <thead>
             <tr>
@@ -157,7 +157,7 @@ const {
         <div v-if="!finance.dashboard.categories.length" class="empty-state compact">
           <p>{{ t('Adicione despesas para visualizar a distribuição por categoria.') }}</p>
         </div>
-      </div>
+      </TableScroll>
     </section></template
   >
 </template>

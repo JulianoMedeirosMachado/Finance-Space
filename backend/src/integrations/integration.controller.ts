@@ -27,44 +27,42 @@ export class IntegrationController {
 
   @Get()
   async status(@Req() request: Request) {
-    return this.integration.status((await this.auth.findUser(request.cookies.finance_session)).id);
+    return this.integration.status((await this.auth.requestUser(request)).id);
   }
 
   @Put('ai')
   async saveAi(@Req() request: Request, @Body() body: unknown) {
-    const user = await this.auth.findUser(request.cookies.finance_session);
+    const user = await this.auth.requestUser(request);
     return this.integration.saveAi(user.id, aiSettingsSchema.parse(body));
   }
 
   @Post('ai/test')
   async testAi(@Req() request: Request) {
-    return this.integration.testAi((await this.auth.findUser(request.cookies.finance_session)).id);
+    return this.integration.testAi((await this.auth.requestUser(request)).id);
   }
 
   @Patch('insights')
   async insightsPreference(@Req() request: Request, @Body() body: unknown) {
-    const user = await this.auth.findUser(request.cookies.finance_session);
+    const user = await this.auth.requestUser(request);
     const input = z.object({ enabled: z.boolean() }).strict().parse(body);
     return this.integration.setInsightsEnabled(user.id, input.enabled);
   }
 
   @Delete('ai')
   async deleteAi(@Req() request: Request) {
-    const user = await this.auth.findUser(request.cookies.finance_session);
+    const user = await this.auth.requestUser(request);
     await this.integration.repository.deleteAi(user.id);
     return this.integration.status(user.id);
   }
 
   @Post('telegram/link')
   async link(@Req() request: Request) {
-    return this.integration.startLink(
-      (await this.auth.findUser(request.cookies.finance_session)).id,
-    );
+    return this.integration.startLink((await this.auth.requestUser(request)).id);
   }
 
   @Post('telegram/confirm')
   async confirm(@Req() request: Request, @Body() body: unknown) {
-    const user = await this.auth.findUser(request.cookies.finance_session);
+    const user = await this.auth.requestUser(request);
     const input = z
       .object({ candidateId: z.string().regex(/^\d{1,16}$/) })
       .strict()
@@ -74,7 +72,7 @@ export class IntegrationController {
 
   @Delete('telegram')
   async disconnect(@Req() request: Request) {
-    const user = await this.auth.findUser(request.cookies.finance_session);
+    const user = await this.auth.requestUser(request);
     await this.integration.repository.disconnect(user.id);
     return this.integration.status(user.id);
   }

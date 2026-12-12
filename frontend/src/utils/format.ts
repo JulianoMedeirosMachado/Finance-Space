@@ -1,6 +1,8 @@
 import { language } from '../i18n';
 import { currency } from './currency';
 
+export const validMonth = (value: string) => /^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(value);
+
 export const money = (value: unknown) =>
   new Intl.NumberFormat(language.value, { style: 'currency', currency: currency.value }).format(
     Number(value || 0) / 100,

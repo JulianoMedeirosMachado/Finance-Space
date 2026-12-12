@@ -8,11 +8,13 @@ import { useFinanceStore } from '../stores/finance';
 import { dateLabel, money, monthLabel, natureLabels, statusLabels } from '../utils/format';
 import RecordForm from '../components/RecordForm.vue';
 import StatCard from '../components/StatCard.vue';
+import TableScroll from '../components/TableScroll.vue';
 import SortableHeader from '../components/SortableHeader.vue';
 import BenefitCorrectionForm from '../components/BenefitCorrectionForm.vue';
 import { useTableSort, type SortColumns } from '../composables/useTableSort';
 import type { FinanceRecord, RecordData, ResourceKind } from '../types';
 import { serializeCsv } from '../utils/csv';
+import { downloadFile } from '../utils/download';
 const props = defineProps<{ kind: ResourceKind }>();
 const finance = useFinanceStore();
 const definition = computed(() => resources.value[props.kind]);
@@ -142,12 +144,7 @@ function exportCsv() {
     header,
     ...rows.value.map((record) => columns.map((key) => display(record, key))),
   ]);
-  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = `finance-space-${props.kind}-${finance.month}.csv`;
-  anchor.click();
-  URL.revokeObjectURL(url);
+  downloadFile(csv, 'text/csv;charset=utf-8', `finance-space-${props.kind}-${finance.month}.csv`);
 }
 </script>
 <template>
@@ -305,7 +302,7 @@ function exportCsv() {
         </button>
       </div>
     </div>
-    <div class="table-scroll">
+    <TableScroll>
       <table>
         <thead>
           <tr>
@@ -373,9 +370,9 @@ function exportCsv() {
           }}
         </p>
       </div>
-    </div>
+    </TableScroll>
     <div class="table-footer">
-      <span>{{ rows.length }} {{ t('registro') }}{{ rows.length === 1 ? '' : 's' }}</span
+      <span>{{ rows.length }} {{ t(rows.length === 1 ? 'registro' : 'registros') }}</span
       ><span v-if="definition.columns.includes('amount')"
         >{{
           kind === 'benefits'

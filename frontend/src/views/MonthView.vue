@@ -6,6 +6,7 @@ import { Search, Check, CalendarDays } from 'lucide-vue-next';
 import { useFinanceStore } from '../stores/finance';
 import { money, monthLabel, natureLabels, statusLabels } from '../utils/format';
 import RecordForm from '../components/RecordForm.vue';
+import TableScroll from '../components/TableScroll.vue';
 import SortableHeader from '../components/SortableHeader.vue';
 import { useTableSort, type SortColumns } from '../composables/useTableSort';
 import type { FinanceRecord, MonthlyEntry } from '../types';
@@ -105,7 +106,7 @@ async function realize() {
         </select>
       </div>
     </div>
-    <div class="table-scroll">
+    <TableScroll>
       <table>
         <thead>
           <tr>
@@ -168,9 +169,9 @@ async function realize() {
         <h3>{{ t('Nenhum lançamento neste mês') }}</h3>
         <p>{{ t('Cadastre seus compromissos para acompanhar o mês.') }}</p>
       </div>
-    </div>
+    </TableScroll>
     <div class="table-footer">
-      <span>{{ entries.length }} {{ t('registros') }}</span
+      <span>{{ entries.length }} {{ t(entries.length === 1 ? 'registro' : 'registros') }}</span
       ><span
         >{{ t('Soma dos valores exibidos:') }} <strong>{{ money(total) }}</strong></span
       >

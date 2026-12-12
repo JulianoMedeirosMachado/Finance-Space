@@ -37,7 +37,8 @@ async function submit() {
         body: JSON.stringify({ token: route.query.token, password: password.value }),
       });
       notice.value = result.message;
-      auth.user = null;
+      auth.clearSession();
+      auth.notifyTabs();
       await router.push('/login');
     } else if (mode.value === 'forgot') {
       notice.value = (
@@ -72,7 +73,7 @@ async function submit() {
       <div>
         <span class="eyebrow">{{ t('MAIS CLAREZA, MAIS TRANQUILIDADE') }}</span>
         <h1>
-          {{ t('Um espaço para') }}<br />{{ t('seu próximo') }}<br /><em>{{ t('passo.') }}</em>
+          {{ t('Um espaço para') }} <br />{{ t('seu próximo') }} <br /><em>{{ t('passo.') }}</em>
         </h1>
         <p>
           {{
@@ -111,6 +112,13 @@ async function submit() {
                 : t('Entre na sua conta e veja como está seu mês.')
           }}
         </p>
+        <div
+          v-if="auth.sessionChanged && mode === 'login' && !isReset && !error"
+          role="status"
+          class="notice info"
+        >
+          {{ t('Sua sessão mudou. Entre novamente.') }}
+        </div>
         <div v-if="error" role="alert" class="notice error">{{ error }}</div>
         <div v-if="notice" role="status" class="notice success">{{ notice }}</div>
         <label v-if="mode === 'register' && !isReset"

@@ -75,8 +75,8 @@ const english: Record<string, string> = {
   'E-mail ou senha inválidos.': 'Invalid email or password.',
   'Entre na sua conta para continuar.': 'Sign in to continue.',
   'O envio de e-mail ainda não foi configurado.': 'Email delivery has not been configured yet.',
-  'Se o e-mail estiver cadastrado, você receberá as instruções.':
-    'If the email is registered, you will receive instructions.',
+  'Se o e-mail estiver cadastrado, confira sua caixa de entrada e a pasta de spam. Aguarde 10 minutos antes de pedir outro link.':
+    'If this email is registered, check your inbox and spam folder. Wait 10 minutes before requesting another link.',
   'Link inválido ou expirado.': 'Invalid or expired link.',
   'Senha alterada. Entre novamente.': 'Password changed. Sign in again.',
   'O término deve ser posterior ao início.': 'The end must be on or after the start.',

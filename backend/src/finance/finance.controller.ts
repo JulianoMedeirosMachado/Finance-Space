@@ -25,19 +25,19 @@ export class FinanceController {
   ) {}
   @Get('records')
   async list(@Req() request: Request) {
-    return this.finance.list((await this.auth.findUser(request.cookies.finance_session)).id);
+    return this.finance.list((await this.auth.requestUser(request)).id);
   }
   @Get('dashboard')
   async dashboard(@Req() request: Request, @Query('month') month: string) {
     return this.finance.dashboard(
-      (await this.auth.findUser(request.cookies.finance_session)).id,
+      (await this.auth.requestUser(request)).id,
       monthSchema.parse(month),
     );
   }
   @Post('records/:kind')
   async create(@Req() request: Request, @Param('kind') kind: string, @Body() body: unknown) {
     return this.finance.save(
-      (await this.auth.findUser(request.cookies.finance_session)).id,
+      (await this.auth.requestUser(request)).id,
       kindSchema.parse(kind),
       body,
     );
@@ -54,7 +54,7 @@ export class FinanceController {
       .strict()
       .parse(body);
     return this.finance.save(
-      (await this.auth.findUser(request.cookies.finance_session)).id,
+      (await this.auth.requestUser(request)).id,
       kindSchema.parse(kind),
       input.data,
       z.uuid().parse(id),
@@ -63,10 +63,7 @@ export class FinanceController {
   }
   @Delete('records/:id')
   async remove(@Req() request: Request, @Param('id') id: string) {
-    return this.finance.remove(
-      (await this.auth.findUser(request.cookies.finance_session)).id,
-      z.uuid().parse(id),
-    );
+    return this.finance.remove((await this.auth.requestUser(request)).id, z.uuid().parse(id));
   }
   @Post('realize')
   async realize(@Req() request: Request, @Body() body: unknown) {
@@ -75,7 +72,7 @@ export class FinanceController {
       .strict()
       .parse(body);
     return this.finance.realize(
-      (await this.auth.findUser(request.cookies.finance_session)).id,
+      (await this.auth.requestUser(request)).id,
       input.month,
       input.sourceId,
       input.accountId,
@@ -83,16 +80,11 @@ export class FinanceController {
   }
   @Post('benefits/correction')
   async correctBenefits(@Req() request: Request, @Body() body: unknown) {
-    return this.finance.correctBenefitBalance(
-      (await this.auth.findUser(request.cookies.finance_session)).id,
-      body,
-    );
+    return this.finance.correctBenefitBalance((await this.auth.requestUser(request)).id, body);
   }
   @Get('export')
   async export(@Req() request: Request, @Res() response: Response) {
-    const records = await this.finance.list(
-      (await this.auth.findUser(request.cookies.finance_session)).id,
-    );
+    const records = await this.finance.list((await this.auth.requestUser(request)).id);
     response.setHeader('Content-Disposition', 'attachment; filename="finance-space-export.json"');
     response.json({
       format: 'finance-space',
