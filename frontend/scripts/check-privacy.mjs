@@ -222,6 +222,10 @@ try {
   const { default: Auth } = await server.ssrLoadModule('/src/views/AuthView.vue');
   const { default: Month } = await server.ssrLoadModule('/src/views/MonthView.vue');
   const { default: Reports } = await server.ssrLoadModule('/src/views/ReportsView.vue');
+  const { default: Simulator } = await server.ssrLoadModule('/src/views/SimulatorView.vue');
+  const { default: SimulationResults } = await server.ssrLoadModule(
+    '/src/components/SimulationResults.vue',
+  );
   const { default: RecordForm } = await server.ssrLoadModule('/src/components/RecordForm.vue');
   const { default: BenefitCorrectionForm } = await server.ssrLoadModule(
     '/src/components/BenefitCorrectionForm.vue',
@@ -239,13 +243,19 @@ try {
     assert.doesNotMatch(t(match[1]), /[çãõáéíóúêô]/i, `Untranslated integration text: ${match[1]}`);
   }
   for (const file of [
+    '../src/views/SimulatorView.vue',
+    '../src/components/SimulationResults.vue',
     '../src/views/InsightsView.vue',
     '../src/components/InsightsPanel.vue',
     '../src/components/BenefitCorrectionForm.vue',
   ]) {
     const source = await readFile(new URL(file, import.meta.url), 'utf8');
     for (const match of source.matchAll(/\bt\(\s*'([^']+)'/g)) {
-      assert.doesNotMatch(t(match[1]), /[çãõáéíóúêô]/i, `Untranslated insights text: ${match[1]}`);
+      assert.doesNotMatch(
+        t(match[1]),
+        /[çãõáéíóúêô]/i,
+        `Untranslated text in ${file}: ${match[1]}`,
+      );
     }
   }
   {
@@ -547,6 +557,7 @@ try {
     Auth,
     Month,
     Reports,
+    Simulator,
     IntegrationSettings,
     Integrations,
     Insights,
@@ -564,12 +575,48 @@ try {
     assert.doesNotMatch(translatedPage, /[çãõáéíóúêô]/i, `Untranslated page: ${kind}`);
     assert.doesNotMatch(translatedForm, /[çãõáéíóúêô]/i, `Untranslated form: ${kind}`);
   }
+  const { parseHundredths } = await server.ssrLoadModule('/src/utils/format.ts');
+  assert.equal(parseHundredths('12,05'), 1205);
+  assert.equal(parseHundredths('0.5'), 50);
+  assert.equal(parseHundredths('2.999'), null);
+  const resultProps = {
+    busy: false,
+    card: '<script>alert(1)</script>',
+    preview: {
+      limit: 3000,
+      quotes: [
+        {
+          count: 2,
+          amount: 4000,
+          finalAmount: 4000,
+          interest: 0,
+          total: 8000,
+          endMonth: '2027-01',
+        },
+      ],
+      rows: ['2026-12', '2027-01'].map((month) => ({
+        month,
+        before: 3500,
+        downPayment: 0,
+        historical: false,
+        payments: [{ payment: 4000, balance: -500, invoice: 4000 }],
+      })),
+    },
+  };
+  const projection = await render(SimulationResults, resultProps);
+  assert.match(projection, /Negative balance in 2 of 2/);
+  assert.match(projection, /exceeds the card limit/);
+  assert.match(projection, /&lt;script&gt;/);
+  assert.doesNotMatch(projection, /<script>/);
+  assert.match(await render(ResourceView, { kind: 'installments' }), /href="\/simulator"/);
   const translatedGoal = await render(Goals);
   assert.match(translatedGoal, /&lt;img/);
   assert.doesNotMatch(translatedGoal, /<img src=x|<script>alert/);
   setLanguage('pt-BR');
   assert.equal(resources.value.accounts.title, 'Contas bancárias');
   assert.equal(dateLabel('2026-10-22'), '22/10/2026');
+  assert.match(await render(Simulator), /Simulador de compras/);
+  assert.match(await render(SimulationResults, resultProps), /Saldo negativo em 2 de 2/);
   assert.match(await render(Settings), /Idioma da conta/);
   const settingsPage = await render(Settings);
   assert.match(settingsPage, /href="\/integrations"/);

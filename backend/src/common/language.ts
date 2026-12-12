@@ -8,6 +8,16 @@ export function requestLanguage(request: Request): Language {
 }
 
 const english: Record<string, string> = {
+  'A entrada deve ser menor que o valor da compra.':
+    'The down payment must be less than the purchase price.',
+  'Informe a data da entrada até o mês da primeira parcela.':
+    'Choose a down payment date no later than the first installment month.',
+  'A última parcela deve terminar até dezembro de 9999.':
+    'The last installment must be due by December 9999.',
+  'O total com juros excede o valor permitido.':
+    'The total with interest exceeds the allowed amount.',
+  'Os dados mudaram. Simule novamente antes de confirmar.':
+    'The data changed. Run the simulation again before confirming.',
   'O saldo do vale mudou. Atualize os dados e confira a correção novamente.':
     'The meal allowance balance changed. Refresh the data and review the correction again.',
   'Créditos e compras precisam de valor positivo ou zero.':

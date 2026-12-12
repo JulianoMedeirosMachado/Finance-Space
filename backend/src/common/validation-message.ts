@@ -2,6 +2,11 @@ import type { ZodError } from 'zod';
 import { translateMessage, type Language } from './language';
 
 const englishFields: Record<string, string> = {
+  price: 'Purchase price',
+  downPayment: 'Down payment',
+  downPaymentDate: 'Down payment date',
+  rateBps: 'Monthly rate (basis points)',
+  options: 'Payment options',
   name: 'Name',
   email: 'Email',
   password: 'Password',
@@ -42,6 +47,11 @@ const englishFields: Record<string, string> = {
 };
 
 const fieldLabels: Record<string, string> = {
+  price: 'Valor da compra',
+  downPayment: 'Entrada',
+  downPaymentDate: 'Data da entrada',
+  rateBps: 'Taxa mensal (pontos-base)',
+  options: 'Condições de pagamento',
   name: 'Nome',
   email: 'E-mail',
   password: 'Senha',

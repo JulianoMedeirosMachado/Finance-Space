@@ -1,4 +1,60 @@
 export const english: Record<string, string> = {
+  'Informe um valor positivo e use até duas casas decimais, sem separador de milhar.':
+    'Enter a positive price with up to two decimal places and no thousands separator.',
+  'A entrada deve ser menor que o valor da compra.':
+    'The down payment must be less than the purchase price.',
+  'Confira a primeira competência e a data da entrada. A entrada pode ser no mesmo mês ou antes.':
+    'Check the first reporting month and the down payment date. The down payment must fall in that month or earlier.',
+  'Use uma taxa de 0 a 100% ao mês, com até duas casas decimais.':
+    'Enter a monthly rate from 0 to 100% with up to two decimal places.',
+  'Simulador de compras': 'Purchase simulator',
+  'Compare as parcelas e veja quanto sobra em cada mês. Nada é salvo até você confirmar.':
+    'Compare installments and see how much is left each month. Nothing is saved until you confirm.',
+  'Dados da compra': 'Purchase details',
+  'Valor da compra': 'Purchase price',
+  Entrada: 'Down payment',
+  'Data da entrada': 'Down payment date',
+  'Sem cartão': 'No card',
+  'Opção {name}': 'Option {name}',
+  'Remover comparação': 'Remove comparison',
+  'Juros mensais (%)': 'Monthly interest (%)',
+  'Comparar outra condição': 'Compare another option',
+  'Deixe os juros em branco para simular sem juros. A taxa mensal incide sobre o saldo financiado pelo sistema Price.':
+    'Leave the rate blank for interest-free payments. Fixed payments use the monthly rate on the outstanding principal.',
+  'Simular compra': 'Simulate purchase',
+  'Resultado da simulação': 'Simulation results',
+  'Registrar parcelamento': 'Record installment plan',
+  'Última parcela': 'Last installment',
+  'Total da compra': 'Purchase total',
+  'Conta da entrada': 'Down payment account',
+  'Selecionar depois': 'Choose later',
+  'A entrada será uma despesa prevista separada em Lançamentos. Marque como paga quando o dinheiro sair da conta.':
+    'The down payment will appear separately as a planned expense under Transactions. Mark it paid when the money leaves your account.',
+  'Confirmar parcelamento': 'Confirm installment plan',
+  'Economia de {value}': 'Save {value}',
+  'Juros totais': 'Total interest',
+  'Total com entrada': 'Total with down payment',
+  'Menor saldo livre': 'Lowest available balance',
+  'Saldo negativo em {count} de {months} meses com pagamento. O primeiro é {month}.':
+    'Negative balance in {count} of {months} payment months, starting in {month}.',
+  'A fatura prevista ultrapassa o limite em {month}.':
+    'The projected invoice exceeds the card limit in {month}.',
+  'Revisar opção {name}': 'Review option {name}',
+  'Impacto mês a mês': 'Monthly impact',
+  'Saldo livre previsto com os lançamentos e previsões de cada mês, sem acumular sobras dos meses anteriores.':
+    'Available balance based on the entries and forecasts for each month. Surpluses from previous months do not carry over.',
+  'Fatura estimada pelas compras do mês, sem considerar o total informado pelo banco.':
+    'Estimated invoice based on monthly purchases, excluding the bank-reported total.',
+  'Há meses com histórico arquivado. Ao adicionar uma despesa nesses meses, a projeção deixa de usar o histórico.':
+    'Some months use archived data. Adding an expense to those months replaces the archive in the projection.',
+  'Sem a compra': 'Without purchase',
+  'Saldo após a compra': 'Balance after purchase',
+  Pagamento: 'Payment',
+  'Fatura prevista': 'Projected invoice',
+  Anterior: 'Previous',
+  Próxima: 'Next',
+  Simulador: 'Simulator',
+  'Parcelamento registrado.': 'Installment plan saved.',
   'Sua sessão mudou. Entre novamente.': 'Your session changed. Please sign in again.',
   'Não foi possível exportar seus dados. Tente novamente.':
     'Unable to export your data. Please try again.',

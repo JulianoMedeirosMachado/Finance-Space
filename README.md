@@ -40,6 +40,16 @@ No Docker, cloud account or `.env` file is required for local use. For custom se
 
 A transaction's **date** determines when it affects cash. Its **reporting month** determines where it appears in plans and invoices. A planned amount can differ from the amount available in your bank. See [architecture and financial rules](docs/architecture.md) for the calculation details.
 
+### Simulate an installment purchase
+
+Open **Simulator** or select **Simulate purchase** under **Installment plans**. Enter the purchase price, first reporting month and number of installments (2–600). Optionally select a card and add a down payment dated no later than the first installment month. Use **Compare another option** to compare two terms and monthly rates for the same purchase.
+
+The preview shows monthly available balances before and after the purchase, negative months, interest and total cost. If you select a card, it also shows projected invoices and flags months above the saved limit. This compares monthly purchases with the limit. Your bank may reserve more credit for future installments.
+
+Leave the rate blank for interest-free payments. A monthly rate uses a fixed-payment annuity on the price remaining after the down payment. The estimate excludes fees and taxes. The last installment absorbs rounding differences.
+
+Only **Confirm installment plan** saves records. It creates one schedule and, if applicable, a separate planned down payment in **Transactions**. Mark that entry paid when the money leaves your account. Editing or deleting the schedule later leaves the separate entry unchanged.
+
 ### Language and currency
 
 Choose a language on the login or registration screen. Signing in restores the language saved for that account. Change either preference independently in **Settings** (**Configurações**).

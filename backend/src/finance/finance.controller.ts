@@ -78,6 +78,14 @@ export class FinanceController {
       input.accountId,
     );
   }
+  @Post('installments/simulate')
+  async simulateInstallments(@Req() request: Request, @Body() body: unknown) {
+    return this.finance.simulateInstallments((await this.auth.requestUser(request)).id, body);
+  }
+  @Post('installments/confirm')
+  async confirmInstallments(@Req() request: Request, @Body() body: unknown) {
+    return this.finance.confirmInstallments((await this.auth.requestUser(request)).id, body);
+  }
   @Post('benefits/correction')
   async correctBenefits(@Req() request: Request, @Body() body: unknown) {
     return this.finance.correctBenefitBalance((await this.auth.requestUser(request)).id, body);

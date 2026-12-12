@@ -16,18 +16,63 @@ import {
 } from './finance.schema';
 import { monthlyEntries, summarize, addMonths } from './calculations';
 import { summarizeBenefits } from './benefit-balance';
+import {
+  confirmationSchema,
+  purchaseRecords,
+  simulatePurchase,
+  simulationRevision,
+  simulationSchema,
+} from './installment-simulation';
 
 @Injectable()
 export class FinanceService {
   constructor(@Inject(DatabaseService) private readonly database: DatabaseService) {}
 
   async list(userId: string) {
-    return this.database.forUser(userId, (executor) =>
-      executor.query<FinanceRecord & Record<string, unknown>>(
-        'SELECT id,kind,data,version,created_at,updated_at FROM records WHERE user_id=$1 ORDER BY created_at,id',
-        [userId],
-      ),
+    return this.database.forUser(userId, (executor) => this.readRecords(userId, executor));
+  }
+
+  private readRecords(userId: string, executor: QueryExecutor) {
+    return executor.query<FinanceRecord & Record<string, unknown>>(
+      'SELECT id,kind,data,version,created_at,updated_at FROM records WHERE user_id=$1 ORDER BY created_at,id',
+      [userId],
     );
+  }
+
+  private insertRecord(
+    executor: QueryExecutor,
+    userId: string,
+    kind: ResourceKind,
+    data: FinanceData,
+  ) {
+    return executor.query(
+      'INSERT INTO records(id,user_id,kind,data) VALUES($1,$2,$3,$4) RETURNING id,kind,data,version',
+      [randomUUID(), userId, kind, JSON.stringify(data)],
+    );
+  }
+
+  async simulateInstallments(userId: string, input: unknown) {
+    const simulation = simulationSchema.parse(input);
+    return simulatePurchase(userId, await this.list(userId), simulation);
+  }
+
+  async confirmInstallments(userId: string, input: unknown) {
+    const confirmation = confirmationSchema.parse(input);
+    const { schedule, downPayment } = purchaseRecords(confirmation);
+    return this.database.forUser(userId, async (database) => {
+      await database.query('SELECT id FROM users WHERE id=$1 FOR UPDATE', [userId]);
+      const records = await this.readRecords(userId, database);
+      if (simulationRevision(userId, records, confirmation.simulation) !== confirmation.revision) {
+        throw new ConflictException('Os dados mudaram. Simule novamente antes de confirmar.');
+      }
+      await this.validateLinks(userId, schedule, database);
+      if (downPayment) {
+        await this.validateLinks(userId, downPayment, database);
+        await this.insertRecord(database, userId, 'transactions', downPayment);
+      }
+      const [saved] = await this.insertRecord(database, userId, 'installments', schedule);
+      return saved;
+    });
   }
 
   async validateLinks(userId: string, data: FinanceData, executor: QueryExecutor) {
@@ -90,10 +135,7 @@ export class FinanceService {
             throw new ConflictException('O registro foi alterado ou removido. Atualize a página.');
           }
         } else {
-          saved = await database.query(
-            'INSERT INTO records(id,user_id,kind,data) VALUES($1,$2,$3,$4) RETURNING id,kind,data,version',
-            [randomUUID(), userId, kind, JSON.stringify(data)],
-          );
+          saved = await this.insertRecord(database, userId, kind, data);
         }
       } else {
         throw new ConflictException('Já existe um registro para esta origem e competência.');

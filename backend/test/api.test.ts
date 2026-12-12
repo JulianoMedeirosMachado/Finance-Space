@@ -83,6 +83,8 @@ test(
           body: data === undefined ? undefined : JSON.stringify(data),
         });
       assert.equal((await request('/finance/records')).status, 401);
+      assert.equal((await request('/finance/installments/simulate', 'POST', {})).status, 401);
+      assert.equal((await request('/finance/installments/confirm', 'POST', {})).status, 401);
       assert.equal((await request('/integrations')).status, 401);
       assert.equal((await request('/insights')).status, 401);
       assert.equal((await request('/insights/weekly', 'POST')).status, 401);
@@ -495,6 +497,53 @@ test(
         await request('/finance/dashboard?month=2026-10', 'GET', undefined, cookie)
       ).json()) as { goals: { savedAmount: number }[] };
       assert.equal(clearedDashboard.goals[0].savedAmount, 0);
+      const simulation = {
+        price: 15000,
+        downPayment: 3000,
+        downPaymentDate: '2026-10-02',
+        startMonth: '2026-10',
+        options: [
+          { count: 2, rateBps: 0 },
+          { count: 3, rateBps: 0 },
+        ],
+      };
+      const previewPath = '/finance/installments/simulate';
+      const confirmPath = '/finance/installments/confirm';
+      const readRows = async () =>
+        (await request('/finance/records', 'GET', undefined, cookie)).json();
+      const beforeSimulation = await readRows();
+      const preview = await request(previewPath, 'POST', simulation, cookie);
+      assert.equal(preview.status, 201);
+      const { revision } = await preview.json();
+      assert.deepEqual(await readRows(), beforeSimulation);
+      const confirmation = {
+        simulation,
+        revision,
+        description: 'Purchase',
+        selected: 1,
+        accountId: account.id,
+      };
+      assert.equal((await request(confirmPath, 'POST', confirmation, secondCookie)).status, 409);
+      assert.equal(
+        (await request(confirmPath, 'POST', { ...confirmation, categoryId: account.id }, cookie))
+          .status,
+        400,
+      );
+      assert.deepEqual(await readRows(), beforeSimulation);
+      const attempts = await Promise.all(
+        [1, 2].map(() => request(confirmPath, 'POST', confirmation, cookie)),
+      );
+      assert.deepEqual(attempts.map((r) => r.status).sort(), [201, 409]);
+      const savedRows = await readRows();
+      assert.equal(savedRows.length, beforeSimulation.length + 2);
+      assert.equal(
+        savedRows.find((row: { kind: string }) => row.kind === 'installments').data.amount,
+        4000,
+      );
+      const confirmed = await (
+        await request('/finance/dashboard?month=2026-10', 'GET', undefined, cookie)
+      ).json();
+      assert.equal(confirmed.freeBalance, -7000);
       const exportResponse = await request('/finance/export', 'GET', undefined, cookie);
       assert.equal(exportResponse.status, 200);
       assert.match(exportResponse.headers.get('content-disposition')!, /attachment/);
@@ -522,6 +571,7 @@ test(
         '/dashboard',
         '/login',
         '/month',
+        '/simulator',
         '/transactions',
         '/goals',
         '/settings',

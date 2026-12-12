@@ -2,7 +2,16 @@
 import { t } from '../i18n';
 
 import { computed, ref } from 'vue';
-import { Plus, Search, Pencil, Trash2, ArrowDownToLine, CreditCard, Layers } from 'lucide-vue-next';
+import {
+  Plus,
+  Search,
+  Pencil,
+  Trash2,
+  ArrowDownToLine,
+  CreditCard,
+  Layers,
+  Calculator,
+} from 'lucide-vue-next';
 import { resources } from '../config/resources';
 import { useFinanceStore } from '../stores/finance';
 import { dateLabel, money, monthLabel, natureLabels, statusLabels } from '../utils/format';
@@ -157,6 +166,9 @@ function exportCsv() {
       <p>{{ definition.description }}</p>
     </div>
     <div class="page-actions">
+      <RouterLink v-if="kind === 'installments'" class="button secondary" to="/simulator">
+        <Calculator :size="18" />{{ t('Simular compra') }}
+      </RouterLink>
       <button
         v-if="kind === 'benefits'"
         class="button secondary"

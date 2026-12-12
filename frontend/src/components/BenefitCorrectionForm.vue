@@ -4,7 +4,7 @@ import { X } from 'lucide-vue-next';
 import { t } from '../i18n';
 import { api } from '../services/api';
 import { useFinanceStore } from '../stores/finance';
-import { money, monthLabel } from '../utils/format';
+import { money, monthLabel, parseHundredths } from '../utils/format';
 import type { Dashboard } from '../types';
 import { currencyLabel } from '../utils/currency';
 
@@ -18,18 +18,7 @@ const note = ref('');
 const busy = ref(false);
 const error = ref('');
 const dialog = ref<HTMLDialogElement>();
-const target = computed(() => {
-  const value = actualBalance.value.trim().replace(',', '.');
-  let result: number | null = null;
-  if (/^\d+(\.\d{1,2})?$/.test(value)) {
-    const [whole, fraction = ''] = value.split('.');
-    const cents = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
-    if (Number.isSafeInteger(cents) && cents <= 100_000_000_000) {
-      result = cents;
-    }
-  }
-  return result;
-});
+const target = computed(() => parseHundredths(actualBalance.value));
 const difference = computed(() =>
   target.value === null ? null : target.value - expectedBalance.value,
 );

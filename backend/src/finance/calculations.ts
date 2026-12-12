@@ -112,7 +112,7 @@ export function monthlyEntries(records: FinanceRecord[], month: string): Monthly
   return entries.filter((entry) => entry.status !== 'cancelled');
 }
 
-export function summarize(records: FinanceRecord[], month: string) {
+export function monthlyPlan(records: FinanceRecord[], month: string) {
   const entries = monthlyEntries(records, month);
   const sumNature = (nature: string) =>
     entries
@@ -146,14 +146,30 @@ export function summarize(records: FinanceRecord[], month: string) {
       };
     });
   const reimbursements = thirdParty.reduce((sum, person) => sum + person.charged, 0);
+  return {
+    entries,
+    income,
+    expenses,
+    investments,
+    thirdParty,
+    reimbursements,
+    freeBalance: income + reimbursements - expenses - investments,
+  };
+}
+
+export function predictedInvoice(entries: MonthlyEntry[], cardId: string) {
+  return entries
+    .filter((entry) => entry.cardId === cardId && ['expense', 'investment'].includes(entry.nature))
+    .reduce((sum, entry) => sum + entry.amount, 0);
+}
+
+export function summarize(records: FinanceRecord[], month: string) {
+  const plan = monthlyPlan(records, month);
+  const { entries } = plan;
   const cards = records
     .filter((record) => record.kind === 'cards')
     .map((card) => {
-      const predicted = entries
-        .filter(
-          (entry) => entry.cardId === card.id && ['expense', 'investment'].includes(entry.nature),
-        )
-        .reduce((sum, entry) => sum + entry.amount, 0);
+      const predicted = predictedInvoice(entries, card.id);
       const invoice = records.find(
         (record) =>
           record.kind === 'invoices' &&
@@ -229,16 +245,10 @@ export function summarize(records: FinanceRecord[], month: string) {
     });
   return {
     month,
-    income,
-    expenses,
-    investments,
-    reimbursements,
-    freeBalance: income + reimbursements - expenses - investments,
-    entries,
+    ...plan,
     cards,
     benefits,
     goals: summarizeGoals(records),
-    thirdParty,
     categories,
     balances,
     pending: entries.filter((entry) => entry.status === 'planned'),
