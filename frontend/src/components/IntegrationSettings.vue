@@ -112,7 +112,7 @@ async function confirmTelegram() {
       }),
     );
     link.value = '';
-    notice.value = t('Telegram conectado. Envie uma despesa para começar.');
+    notice.value = t('Telegram conectado. Envie /help para ver as opções.');
   });
 }
 
@@ -148,11 +148,7 @@ async function saveInsights() {
   <section class="panel integration-panel" :aria-label="t('Integrações')" :aria-busy="busy">
     <h2><Bot :size="22" /> {{ t('Integrações') }}</h2>
     <p>
-      {{
-        t(
-          'Sua IA, sua conta. Use o bot central para preparar lançamentos e confirme antes de cadastrar.',
-        )
-      }}
+      {{ t('Consulte suas finanças, simule compras e confirme lançamentos pelo Telegram.') }}
     </p>
     <p v-if="error" class="notice error" role="alert">{{ error }}</p>
     <p v-if="notice" class="notice success" role="status">{{ notice }}</p>
@@ -302,6 +298,27 @@ async function saveInsights() {
       </form>
       <div class="integration-telegram">
         <h3>Telegram</h3>
+        <p class="field-hint">
+          {{
+            t(
+              'O Telegram vinculado pode consultar valores em conversa privada. As respostas ficam no chat. Desconecte o Telegram para interromper o acesso, mesmo que você já tenha removido a chave de IA.',
+            )
+          }}
+        </p>
+        <p class="field-hint">
+          {{
+            t(
+              'Sem gastar créditos, envie /saldo, /vale, /resumo ou /simular 1500 10x. Use /help para ver todos os atalhos.',
+            )
+          }}
+        </p>
+        <p class="field-hint">
+          {{
+            t(
+              'Com IA, pergunte “Quanto gastei com alimentação este mês?” ou “E se eu comprar um monitor de 1500 em 10x no cartão ML?”. Consultas e simulações não registram compras.',
+            )
+          }}
+        </p>
         <p class="field-hint">
           {{
             t(

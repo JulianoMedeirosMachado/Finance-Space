@@ -11,7 +11,10 @@ import { FinanceService } from '../finance/finance.service';
 import { FinanceData, FinanceRecord, parseRecordData } from '../finance/finance.schema';
 import { AiCredential, AiService } from './ai.service';
 import { IntegrationRepository, IntegrationSettings } from './integration.repository';
-import { AiSettings, BotReply, EntryProposal, TelegramUpdate } from './integration.schema';
+import { AiSettings, BotReply, TelegramUpdate } from './integration.schema';
+import { translateMessage } from '../common/language';
+import { readShortcut, readHelp, ReadRequest } from './telegram-request';
+import { answerReadRequest } from './telegram-query';
 import { SecretVault } from './secret-vault';
 import { TelegramClient } from './telegram.client';
 import { TelegramDraft, TelegramSplitEntry } from './telegram-entry';
@@ -229,6 +232,10 @@ export class IntegrationService {
           const settings = rows[0];
           const english = settings.language === 'en-US';
           try {
+            const shortcut =
+              text.length <= 1500 && text.trimStart().startsWith('/')
+                ? readShortcut(text)
+                : undefined;
             if (update.callback_query) {
               reply = await this.handleCallback(
                 settings,
@@ -246,7 +253,9 @@ export class IntegrationService {
                     text: english ? 'Telegram disconnected.' : 'Telegram desconectado.',
                   }
                 : null;
-            } else if (text.startsWith('/') || !text || text.length > 1500) {
+            } else if (shortcut) {
+              reply = await this.readReply(settings, shortcut, text, english);
+            } else if (text.trimStart().startsWith('/') || !text.trim() || text.length > 1500) {
               reply = {
                 chatId,
                 text: english
@@ -256,8 +265,9 @@ export class IntegrationService {
               reply.text += english
                 ? '\nMeal allowance: "Groceries 50 using meal allowance" or "Meal allowance credit of 672". No bank account or credit card is needed. Benefit entries do not support installments, splits or recurrence. Review the benefit type before confirming.'
                 : '\nVale-alimentação: "Mercado 50 no vale alimentação" ou "Crédito de 672 no VA". Não precisa de conta bancária ou cartão de crédito. Não aceita parcelas, divisões ou recorrências. Confira o tipo do benefício antes de confirmar.';
+              reply.text = readHelp(english) + '\n\n' + reply.text;
             } else {
-              reply = await this.propose(settings, update.update_id, text, english);
+              reply = await this.processMessage(settings, update.update_id, text, english);
             }
           } catch (error) {
             const key =
@@ -266,9 +276,11 @@ export class IntegrationService {
                 : '';
             reply = {
               chatId,
-              text: english
-                ? 'Unable to prepare this entry. Check your AI settings and limits, or resend a complete message. Nothing was added automatically.'
-                : `${key || 'Não foi possível preparar o lançamento. Confira sua configuração e reenvie a mensagem completa.'} Nenhum lançamento é feito sem confirmação.`,
+              text: key
+                ? translateMessage(key, english ? 'en-US' : 'pt-BR')
+                : english
+                  ? 'Unable to process this message. Check your settings or send /help for examples.'
+                  : 'Não foi possível processar a mensagem. Confira as configurações ou envie /help para ver exemplos.',
             };
           }
           if (reply && text !== '/disconnect') {
@@ -301,12 +313,37 @@ export class IntegrationService {
     return permitted;
   }
 
-  private async propose(
+  private async readReply(
+    settings: IntegrationSettings,
+    request: ReadRequest,
+    text: string,
+    english: boolean,
+  ): Promise<BotReply | null> {
+    const reply = {
+      chatId: settings.telegram_user_id!,
+      ownerId: settings.user_id,
+      bindingVersion: settings.telegram_link_version,
+      text: '',
+    };
+    if (!(await this.canDeliver(reply))) return null;
+    const records = request.intent === 'clarify' ? [] : await this.finance.list(settings.user_id);
+    reply.text = answerReadRequest(
+      request,
+      settings.user_id,
+      records,
+      text,
+      english,
+      settings.currency ?? 'BRL',
+    );
+    return reply;
+  }
+
+  private async processMessage(
     settings: IntegrationSettings,
     updateId: number,
     text: string,
     english: boolean,
-  ): Promise<BotReply> {
+  ): Promise<BotReply | null> {
     const userId = settings.user_id;
     const existing = await this.repository.database.forUser(userId, (database) =>
       database.query<TelegramDraft & Record<string, unknown>>(
@@ -323,7 +360,8 @@ export class IntegrationService {
     let draft = existing[0];
     let reply: BotReply;
     if (!draft) {
-      const proposal = await this.interpretEntry(settings, text, references, english);
+      const proposal = await this.interpretMessage(settings, text, references, english);
+      if ('intent' in proposal) return this.readReply(settings, proposal, text, english);
       if (proposal.clarification) {
         reply = { chatId: settings.telegram_user_id!, text: proposal.clarification };
       } else {
@@ -377,20 +415,19 @@ export class IntegrationService {
     return reply;
   }
 
-  private async interpretEntry(
+  private async interpretMessage(
     settings: IntegrationSettings,
     text: string,
     references: FinanceRecord[],
     english: boolean,
   ) {
-    let proposal: EntryProposal;
     if (references.length <= 300) {
       const credential = this.credential(settings);
       await this.reserveAiCall(settings.user_id, {
         actorId: settings.telegram_user_id!,
         version: settings.telegram_link_version,
       });
-      proposal = await this.ai.interpret(
+      return this.ai.interpretMessage(
         credential,
         text,
         references,
@@ -400,7 +437,6 @@ export class IntegrationService {
     } else {
       throw new BadRequestException('Há cadastros demais para interpretar pelo bot. Use o site.');
     }
-    return proposal;
   }
 
   private draftReply(

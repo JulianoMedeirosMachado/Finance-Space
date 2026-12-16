@@ -181,6 +181,26 @@ Success prints `Telegram webhook registered. Pending updates were preserved.` Th
 4. Return to the integration page and select **Refresh connection**. Check the Telegram name and numeric account ID. Select **Confirm my Telegram account** only if both match. Otherwise use **Cancel pending connection**. This links a Telegram identity across devices. Sending `/start` alone does not identify a Finance Space user.
 5. Send `Groceries 50 using meal allowance` in the private chat. Review the preview and choose **Cancel / correct** to test without saving an entry. Use `/help` for examples or `/disconnect` to unlink your account.
 
+### Ask questions and simulate purchases in Telegram
+
+Once linked, the private chat can show account figures. Responses remain in Telegram. Send `/disconnect` to end access. Removing an AI key still leaves the shortcuts available. Send `/help` to see examples in your account language.
+
+| Portuguese              | English                      | Result                                                                               |
+| ----------------------- | ---------------------------- | ------------------------------------------------------------------------------------ |
+| `/resumo`               | `/summary`                   | Monthly forecast, including investments, third-party shares and planned free balance |
+| `/saldo`                | `/balance`                   | Recorded account balances and planned monthly free balance                           |
+| `/gastos`, `/receitas`  | `/expenses`, `/income`       | Posted and paid transactions by date, compared with the previous period              |
+| `/vale`                 | `/allowance`                 | Meal allowance balance, credits, purchases and corrections                           |
+| `/faturas`, `/parcelas` | `/invoices`, `/installments` | Card invoices or installment payments for the reporting month                        |
+| `/acertos`, `/metas`    | `/settlements`, `/goals`     | Outstanding settlements or lifetime goal progress                                    |
+| `/simular 1500 10x`     | `/simulate 1500 10x`         | A purchase of 1500 in ten interest-free installments                                 |
+
+Shortcuts use no AI credits. Append a month such as `/expenses 2027-01` or `/simulate 1500 10x 1.5% 2027-01` for a monthly interest rate and first reporting month. Goals always include all contributions. The default month follows São Paulo time. Current-month spending and income compare through today with the equivalent days last month. Forecasts and meal allowance are separate.
+
+With a provider key, ask a complete question such as `Quanto gastei com alimentação este mês?` or `What if I buy a monitor for 1500 on card Blue with 200 down, comparing 6 interest-free installments with 12 at 1.5% monthly?` The AI interprets the message using the same limited catalog as entries. The backend computes the answer locally without sending account balances, transaction history or simulation results to the provider.
+
+Questions and simulations are read-only. They create no drafts or financial records. Lists show up to ten items. The [purchase simulator](#simulate-an-installment-purchase) calculates both options over their full terms. Telegram shows the first 12 rows, lowest balances and warnings for the whole period. Use the website to review the full schedule and register a purchase.
+
 ### Record entries by chat
 
 Send one complete text message of up to 1,500 characters. Replace the example account, card and person names with your own. Use amounts in your account's display currency. Specify the date and reporting month if needed, especially the first invoice month for a card purchase. Check suggested names carefully. For instance, `ML` may suggest a saved Mercado Pago card.

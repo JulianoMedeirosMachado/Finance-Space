@@ -405,6 +405,48 @@ test(
         name: 'Checking',
         openingMonth: '2026-10',
       });
+      const direct = await service().handle(message(600, 202, '/saldo 2026-10'));
+      assert.match(direct!.text, /Checking/);
+      assert.equal(direct!.ownerId, bob.id);
+      assert.equal(direct!.buttons, undefined);
+      assert.doesNotMatch(
+        (await service().handle(message(601, 101, '/balance 2026-10')))!.text,
+        /Checking/,
+      );
+      assert.equal(await service().handle(message(602, 202, '/saldo', 'group')), null);
+      assert.doesNotMatch((await service().handle(message(603, 303, '/saldo')))!.text, /Checking/);
+      const shortcut = await service().handle(message(604, 101, '/simulate 1500 10x'));
+      assert.match(shortcut!.text, /Nothing saved/);
+      assert.equal(shortcut!.buttons, undefined);
+      assert.equal(ai.calls.length, 0);
+      const before = await finance.list(alice.id);
+      const previousFetch = globalThis.fetch;
+      try {
+        const simulation = {
+          price: 150000,
+          downPayment: 0,
+          startMonth: '2026-12',
+          cardId: card.id,
+          options: [{ count: 10, rateBps: 0 }],
+        };
+        globalThis.fetch = async () =>
+          Response.json({
+            choices: [{ message: { content: JSON.stringify({ intent: 'simulate', simulation }) } }],
+          });
+        const hypothetical = await service().handle(
+          message(605, 101, 'What if I buy a monitor for 1500 in 10 installments on ML?'),
+        );
+        assert.match(hypothetical!.text, /Card Mercado Pago/);
+        assert.equal(hypothetical!.buttons, undefined);
+        assert.equal(await service().canDeliver(hypothetical!), true);
+        assert.equal((await database.query('SELECT id FROM telegram_drafts')).length, 0);
+        assert.deepEqual(await finance.list(alice.id), before);
+        await database.query('UPDATE integration_settings SET ai_last_at=NULL WHERE user_id=$1', [
+          alice.id,
+        ]);
+      } finally {
+        globalThis.fetch = previousFetch;
+      }
       ai.proposal = {
         description: 'Paper',
         paymentType: 'regular',

@@ -40,6 +40,7 @@ export class TelegramClient {
             body: JSON.stringify({
               chat_id: reply.chatId,
               text: reply.text,
+              link_preview_options: { is_disabled: true },
               ...(reply.buttons ? { reply_markup: { inline_keyboard: reply.buttons } } : {}),
             }),
             signal: AbortSignal.timeout(15000),

@@ -103,8 +103,14 @@ export const english: Record<string, string> = {
     'Unsaved change. The current preference remains in effect until you confirm.',
   'Atualizar dados': 'Refresh data',
   'Atualizando dados...': 'Refreshing data...',
-  'Sua IA, sua conta. Use o bot central para preparar lançamentos e confirme antes de cadastrar.':
-    'Your AI, your account. Use the central bot to prepare entries and confirm before saving.',
+  'Consulte suas finanças, simule compras e confirme lançamentos pelo Telegram.':
+    'Check your finances, simulate purchases and confirm entries in Telegram.',
+  'O Telegram vinculado pode consultar valores em conversa privada. As respostas ficam no chat. Desconecte o Telegram para interromper o acesso, mesmo que você já tenha removido a chave de IA.':
+    'The linked Telegram account can check financial details in a private chat. Replies remain in the chat. Disconnect Telegram to stop access, even if you have already removed your AI key.',
+  'Sem gastar créditos, envie /saldo, /vale, /resumo ou /simular 1500 10x. Use /help para ver todos os atalhos.':
+    'Send /balance, /allowance, /summary or /simulate 1500 10x without using AI credits. Send /help for all shortcuts.',
+  'Com IA, pergunte “Quanto gastei com alimentação este mês?” ou “E se eu comprar um monitor de 1500 em 10x no cartão ML?”. Consultas e simulações não registram compras.':
+    'With AI, ask “How much did I spend on food this month?” or “What if I buy a monitor for 1500 in 10 installments on card Blue?”. Questions and simulations never register purchases.',
   'Envie despesas, parcelamentos, assinaturas mensais ou receitas por texto. Ex.: "Streaming 30 recorrente no cartão ML, dia 10" ou "20 reais pela venda, receita na conta Corrente". Receitas precisam de conta, não cartão. Recorrências criam previsões mensais, sem marcar pagamento ou recebimento. Confira o tipo na prévia. Para corrigir, cancele e reenvie a mensagem completa. Sem áudios, fotos, transferências ou reembolsos.':
     'Send expenses, installments, monthly subscriptions or income by text. E.g. "Streaming 30 recurring on card ML, day 10" or "20 for a sale, income into Checking". Income requires an account, not a card. Recurrences create monthly forecasts without marking payment or receipt. Check the type in the preview. To correct, cancel and resend a complete message. No audio, photos, transfers or reimbursements.',
   'Entendo que repetir a análise faz uma nova chamada à IA e pode consumir créditos, mesmo se falhar.':
@@ -193,8 +199,8 @@ export const english: Record<string, string> = {
   'Conexão com a IA validada.': 'AI connection verified.',
   'Chave removida. Os rascunhos pendentes foram cancelados.':
     'Key removed. Pending drafts were cancelled.',
-  'Telegram conectado. Envie uma despesa para começar.':
-    'Telegram connected. Send an expense to get started.',
+  'Telegram conectado. Envie /help para ver as opções.':
+    'Telegram connected. Send /help to see the options.',
   'Telegram desconectado.': 'Telegram disconnected.',
   'O administrador precisa configurar o bot central no servidor.':
     'The administrator must configure the shared bot on the server.',

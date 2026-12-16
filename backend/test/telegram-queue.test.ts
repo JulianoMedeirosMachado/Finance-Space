@@ -334,15 +334,15 @@ test(
       await link(alice.id, 505);
       assert.equal(await repository.disconnect(alice.id, oldSettings.telegram_link_version), false);
       assert.equal((await service.status(alice.id)).telegram?.id, '505');
-      const oldReply = await service.handle(message(400, 505, '/help'));
+      const oldReply = await service.handle(message(400, 505, '/balance'));
       assert.ok(oldReply);
-      await enqueue(401, 505, '/help');
+      await enqueue(401, 505, '/balance');
       const beforeCredentialChange = telegram.sent.length;
       await service.saveAi(alice.id, { provider: 'deepseek', model: 'alice-model', consent: true });
       await worker.drain();
       assert.equal(telegram.sent.length, beforeCredentialChange);
       assert.equal(await service.canDeliver(oldReply), false);
-      await enqueue(402, 505, '/help');
+      await enqueue(402, 505, '/simulate 500 5x');
       await repository.deleteAi(alice.id);
       await worker.drain();
       assert.equal(telegram.sent.length, beforeCredentialChange);
