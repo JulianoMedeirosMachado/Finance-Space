@@ -31,6 +31,7 @@ No Docker, cloud account or `.env` file is required for local use. For custom se
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Overview                           | Compare expected income, expenses, investments and third-party shares. Select a month in the chart to see its totals.                                      |
 | My month                           | Review planned and recorded entries. Posting a forecast replaces that occurrence for the month. Later schedule edits preserve posted amounts.              |
+| Calendar                           | Select a day to review cash flows, payments and credit card due dates. Expand a statement to see its charges and outstanding balance.                      |
 | Accounts and cards                 | Track cash balances, transfers, card limits, projected invoices and bank-reported totals. Record the invoice payment separately to debit the bank account. |
 | Recurring entries and installments | Plan monthly income, subscriptions and installment purchases. A different final installment can absorb rounding differences.                               |
 | People and settlements             | Assign a share to a saved person. Record reimbursements separately when money actually changes hands. People are contacts within your workspace.           |
@@ -39,6 +40,14 @@ No Docker, cloud account or `.env` file is required for local use. For custom se
 | Optional AI                        | Review weekly or monthly summaries and confirm proposed entries in a private Telegram chat.                                                                |
 
 A transaction's **date** determines when it affects cash. Its **reporting month** determines where it appears in plans and invoices. A planned amount can differ from the amount available in your bank. See [architecture and financial rules](docs/architecture.md) for the calculation details.
+
+### Read the financial calendar
+
+Open **Calendar** and use the month selector at the top. Select a day to filter the agenda, **Today** to return to the current date or **Full month** to clear the selection. The eye button shares the dashboard's privacy setting. Monthly totals include planned and recorded amounts, even when the agenda is filtered.
+
+- **Inflows and direct outflows** follow movement dates and include scheduled entries, investments and signed settlements. Transfers are visible but leave the combined cash total unchanged. Meal allowance and goal contributions stay separate.
+- **Statements** group card purchases, subscriptions and installments by card and reporting month. The bank's reported amount takes precedence over the forecast. A payment of 200 on the 5th toward a statement of 800 due on the 18th shows 200 on the 5th and 600 on the 18th. Expand the statement to check the breakdown. Only posted or paid payments reduce the outstanding amount.
+- Set **Cards → Due day** to place a statement on the calendar. Short months use their last day when necessary. Statements without a due day and planned installments without a card or date appear under **Undated**.
 
 ### Simulate an installment purchase
 

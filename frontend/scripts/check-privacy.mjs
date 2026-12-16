@@ -221,6 +221,7 @@ try {
   );
   const { default: Auth } = await server.ssrLoadModule('/src/views/AuthView.vue');
   const { default: Month } = await server.ssrLoadModule('/src/views/MonthView.vue');
+  const { default: Calendar } = await server.ssrLoadModule('/src/views/CalendarView.vue');
   const { default: Reports } = await server.ssrLoadModule('/src/views/ReportsView.vue');
   const { default: Simulator } = await server.ssrLoadModule('/src/views/SimulatorView.vue');
   const { default: SimulationResults } = await server.ssrLoadModule(
@@ -235,6 +236,45 @@ try {
   );
   assert.equal(resources.value.accounts.title, 'Contas bancárias');
   setLanguage('en-US');
+  {
+    const original = finance.dashboard;
+    const card = { ...original.cards[0], paid: 10000, remaining: 88765, dueDay: 31 };
+    const invoice = {
+      id: card.id,
+      cardId: card.id,
+      month: '2028-02',
+      date: '2028-02-29',
+      description: card.name,
+      nature: 'invoice',
+      flow: 'invoice',
+      status: 'planned',
+      amount: card.remaining,
+    };
+    finance.dashboard = {
+      ...original,
+      month: '2028-02',
+      cards: [card],
+      calendar: [invoice],
+      entries: [
+        { id: 'charge', cardId: card.id, nature: 'expense', description: malicious, amount: 98765 },
+      ],
+    };
+    const masked = await render(Calendar);
+    assert.match(masked, /Financial calendar/);
+    assert.equal((masked.match(/aria-controls="agenda"/g) ?? []).length, 29);
+    assert.match(masked, /Partial payment/);
+    assert.match(masked, /&lt;img/);
+    assert.doesNotMatch(masked, /987\.65|887\.65|100\.00|<img src=x/);
+    privacy.toggle();
+    const shown = await render(Calendar);
+    assert.match(shown, /887\.65/);
+    assert.match(shown, /987\.65/);
+    assert.match(shown, /100\.00/);
+    finance.dashboard.calendar[0].date = null;
+    assert.match(await render(Calendar), /Set the due day on the card/);
+    privacy.hide();
+    finance.dashboard = original;
+  }
   const integrationSource = await readFile(
     new URL('../src/components/IntegrationSettings.vue', import.meta.url),
     'utf8',
@@ -243,6 +283,8 @@ try {
     assert.doesNotMatch(t(match[1]), /[çãõáéíóúêô]/i, `Untranslated integration text: ${match[1]}`);
   }
   for (const file of [
+    '../src/views/CalendarView.vue',
+    '../src/components/CalendarEventRow.vue',
     '../src/views/SimulatorView.vue',
     '../src/components/SimulationResults.vue',
     '../src/views/InsightsView.vue',
@@ -616,6 +658,7 @@ try {
   assert.equal(resources.value.accounts.title, 'Contas bancárias');
   assert.equal(dateLabel('2026-10-22'), '22/10/2026');
   assert.match(await render(Simulator), /Simulador de compras/);
+  assert.match(await render(Calendar), /Calendário financeiro/);
   assert.match(await render(SimulationResults, resultProps), /Saldo negativo em 2 de 2/);
   assert.match(await render(Settings), /Idioma da conta/);
   const settingsPage = await render(Settings);
@@ -885,7 +928,7 @@ try {
     globalThis.fetch = previousFetch;
   }
   console.log(
-    'Component checks passed: table sorting, privacy, goals, allowance reconciliation, escaped XSS payloads, CSV protection and Portuguese/English pages and forms.',
+    'Component checks passed: calendar, table sorting, privacy, goals, allowance reconciliation, escaped XSS payloads, CSV protection and Portuguese/English pages and forms.',
   );
 } finally {
   await server.close();

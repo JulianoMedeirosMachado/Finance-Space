@@ -1,4 +1,29 @@
 export const english: Record<string, string> = {
+  Calendário: 'Calendar',
+  'Calendário financeiro': 'Financial calendar',
+  'FLUXO DE CAIXA': 'CASH FLOW',
+  'Compras no cartão ficam na fatura. No vencimento, só entra o valor que falta pagar.':
+    'Card purchases are grouped by statement. Only the unpaid balance is due on the due date.',
+  Hoje: 'Today',
+  Entradas: 'Inflows',
+  'Saídas diretas': 'Direct outflows',
+  'Sem data definida': 'Undated',
+  'Sem impacto no total': 'Excluded from totals',
+  'Os totais incluem previsões e realizações. Faturas somam os pagamentos do mês e o saldo em aberto da competência, inclusive sem data.':
+    'Totals include planned and recorded amounts. Statements include payments made this month and outstanding balances for this reporting month, including undated statements.',
+  'Agenda do mês': 'Monthly agenda',
+  'Mês inteiro': 'Full month',
+  'Nenhum compromisso neste dia': 'Nothing scheduled for this day',
+  'Vencimento passado': 'Past due date',
+  'Em aberto': 'Outstanding',
+  'Pagamento parcial': 'Partial payment',
+  Quitada: 'Settled',
+  Fatura: 'Statement',
+  'Nada a pagar': 'Nothing due',
+  'Definir vencimento no cartão': 'Set the due day on the card',
+  'Detalhes da fatura': 'Statement details',
+  'Crédito na fatura': 'Statement credit',
+  'Ver faturas': 'View statements',
   'Informe um valor positivo e use até duas casas decimais, sem separador de milhar.':
     'Enter a positive price with up to two decimal places and no thousands separator.',
   'A entrada deve ser menor que o valor da compra.':

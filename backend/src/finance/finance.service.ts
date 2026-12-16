@@ -15,6 +15,7 @@ import {
   ResourceKind,
 } from './finance.schema';
 import { monthlyEntries, summarize, addMonths } from './calculations';
+import { calendarEvents } from './calendar';
 import { summarizeBenefits } from './benefit-balance';
 import {
   confirmationSchema,
@@ -183,7 +184,7 @@ export class FinanceService {
         freeBalance: summary.freeBalance,
       };
     });
-    return { ...current, trend };
+    return { ...current, trend, calendar: calendarEvents(records, current) };
   }
 
   async correctBenefitBalance(userId: string, input: unknown) {

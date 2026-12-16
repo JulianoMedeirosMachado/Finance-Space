@@ -391,8 +391,9 @@ test(
       );
       const isolatedDashboard = (await (
         await request('/finance/dashboard?month=2026-10', 'GET', undefined, secondCookie)
-      ).json()) as { balances: unknown[] };
+      ).json()) as { balances: unknown[]; calendar: unknown[] };
       assert.deepEqual(isolatedDashboard.balances, []);
+      assert.deepEqual(isolatedDashboard.calendar, []);
       const isolatedExport = (await (
         await request('/finance/export', 'GET', undefined, secondCookie)
       ).json()) as { records: unknown[] };
@@ -571,6 +572,7 @@ test(
         '/dashboard',
         '/login',
         '/month',
+        '/calendar',
         '/simulator',
         '/transactions',
         '/goals',

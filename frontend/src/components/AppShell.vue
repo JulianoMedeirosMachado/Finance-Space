@@ -6,6 +6,7 @@ import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router';
 import {
   LayoutDashboard,
   CalendarDays,
+  CalendarRange,
   ArrowLeftRight,
   Repeat2,
   Layers,
@@ -76,6 +77,7 @@ onUnmounted(() => {
 const links = computed(() => [
   { path: '/dashboard', label: t('Visão geral'), icon: LayoutDashboard },
   { path: '/month', label: t('Meu mês'), icon: CalendarDays },
+  { path: '/calendar', label: t('Calendário'), icon: CalendarRange },
   { path: '/transactions', label: t('Lançamentos'), icon: ArrowLeftRight },
   { path: '/recurring', label: t('Recorrentes'), icon: Repeat2 },
   { path: '/installments', label: t('Parcelamentos'), icon: Layers },

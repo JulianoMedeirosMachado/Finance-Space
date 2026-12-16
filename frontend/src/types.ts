@@ -43,8 +43,22 @@ export interface CardSummary {
   closingDay?: number;
   dueDay?: number;
 }
+export interface CalendarEvent {
+  id: string;
+  date: string | null;
+  month: string;
+  description: string;
+  nature: string;
+  status: string;
+  flow: 'inflow' | 'outflow' | 'invoice' | 'neutral';
+  amount: number;
+  cardId?: string;
+  accountId?: string;
+  destinationAccountId?: string;
+}
 export interface Dashboard {
   month: string;
+  calendar: CalendarEvent[];
   income: number;
   expenses: number;
   investments: number;
