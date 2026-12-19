@@ -132,8 +132,8 @@ export const english: Record<string, string> = {
     'Check your finances, simulate purchases and confirm entries in Telegram.',
   'O Telegram vinculado pode consultar valores em conversa privada. As respostas ficam no chat. Desconecte o Telegram para interromper o acesso, mesmo que você já tenha removido a chave de IA.':
     'The linked Telegram account can check financial details in a private chat. Replies remain in the chat. Disconnect Telegram to stop access, even if you have already removed your AI key.',
-  'Sem gastar créditos, envie /saldo, /vale, /resumo ou /simular 1500 10x. Use /help para ver todos os atalhos.':
-    'Send /balance, /allowance, /summary or /simulate 1500 10x without using AI credits. Send /help for all shortcuts.',
+  'Digite / na conversa privada para ver os atalhos. Toque em uma sugestão para enviá-la ou escreva o comando completo, como /simular 1500 10x. Os atalhos não consomem créditos de IA.':
+    'Type / in the private chat to see shortcuts. Tap a suggestion to send it or type the full command, such as /simulate 1500 10x. Shortcuts use no AI credits.',
   'Com IA, pergunte “Quanto gastei com alimentação este mês?” ou “E se eu comprar um monitor de 1500 em 10x no cartão ML?”. Consultas e simulações não registram compras.':
     'With AI, ask “How much did I spend on food this month?” or “What if I buy a monitor for 1500 in 10 installments on card Blue?”. Questions and simulations never register purchases.',
   'Envie despesas, parcelamentos, assinaturas mensais ou receitas por texto. Ex.: "Streaming 30 recorrente no cartão ML, dia 10" ou "20 reais pela venda, receita na conta Corrente". Receitas precisam de conta, não cartão. Recorrências criam previsões mensais, sem marcar pagamento ou recebimento. Confira o tipo na prévia. Para corrigir, cancele e reenvie a mensagem completa. Sem áudios, fotos, transferências ou reembolsos.':

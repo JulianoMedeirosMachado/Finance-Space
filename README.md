@@ -192,6 +192,10 @@ Success prints `Telegram webhook registered. Pending updates were preserved.` Th
 
 ### Ask questions and simulate purchases in Telegram
 
+Type `/` in the private chat to see [Telegram command suggestions](https://core.telegram.org/bots/features#commands). Tapping a suggestion sends it immediately. Select `/simular` or `/simulate` for instructions, or type the complete simulation to run it. The menu uses English when Telegram is set to English and Portuguese otherwise. Replies follow the Finance Space account language. Both command sets work regardless of language. The link and disconnect actions stay outside the menu to avoid accidental changes.
+
+On production startup, a configured backend publishes the private chat menus via [setMyCommands](https://core.telegram.org/bots/api#setmycommands). This replaces any custom commands for the same scope and languages. Existing deployments need no new secrets or webhook registration. A failed sync logs a warning and retries on the next startup. Manual commands remain available.
+
 Once linked, the private chat can show account figures. Responses remain in Telegram. Send `/disconnect` to end access. Removing an AI key still leaves the shortcuts available. Send `/help` to see examples in your account language.
 
 | Portuguese              | English                      | Result                                                                               |

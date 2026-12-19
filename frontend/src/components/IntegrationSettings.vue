@@ -308,7 +308,7 @@ async function saveInsights() {
         <p class="field-hint">
           {{
             t(
-              'Sem gastar créditos, envie /saldo, /vale, /resumo ou /simular 1500 10x. Use /help para ver todos os atalhos.',
+              'Digite / na conversa privada para ver os atalhos. Toque em uma sugestão para enviá-la ou escreva o comando completo, como /simular 1500 10x. Os atalhos não consomem créditos de IA.',
             )
           }}
         </p>

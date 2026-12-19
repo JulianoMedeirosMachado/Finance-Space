@@ -2,18 +2,9 @@ import { z } from 'zod';
 import { monthSchema } from '../finance/finance.schema';
 import { simulationSchema } from '../finance/installment-simulation';
 import { localToday } from './insights-summary';
+import { queryCommands, queryTopics, shortcuts } from './telegram-commands';
 
-const topicSchema = z.enum([
-  'summary',
-  'balance',
-  'expenses',
-  'income',
-  'allowance',
-  'invoices',
-  'installments',
-  'settlements',
-  'goals',
-]);
+const topicSchema = z.enum(queryTopics);
 
 const querySchema = z
   .object({
@@ -45,29 +36,6 @@ export function parseReadRequest(content: string): ReadRequest {
     return { intent: 'clarify' };
   }
 }
-
-const shortcuts = new Map<string, FinanceQuery['topic']>([
-  ['/resumo', 'summary'],
-  ['/summary', 'summary'],
-  ['/saldo', 'balance'],
-  ['/balance', 'balance'],
-  ['/gastos', 'expenses'],
-  ['/expenses', 'expenses'],
-  ['/receitas', 'income'],
-  ['/income', 'income'],
-  ['/vale', 'allowance'],
-  ['/va', 'allowance'],
-  ['/allowance', 'allowance'],
-  ['/fatura', 'invoices'],
-  ['/faturas', 'invoices'],
-  ['/invoices', 'invoices'],
-  ['/parcelas', 'installments'],
-  ['/installments', 'installments'],
-  ['/acertos', 'settlements'],
-  ['/settlements', 'settlements'],
-  ['/metas', 'goals'],
-  ['/goals', 'goals'],
-]);
 
 function hundredths(value: string) {
   const [whole, fraction = ''] = value.split(/[.,]/);
@@ -121,7 +89,10 @@ export function looksLikeQuestion(text: string) {
 }
 
 export function readHelp(english: boolean) {
+  const commands = queryCommands(english)
+    .map((item) => '/' + item.command)
+    .join(' · ');
   return english
-    ? 'Quick checks without AI\n/summary · /balance · /expenses · /income · /allowance · /invoices · /installments · /settlements · /goals\nOptional month except for goals, e.g. /expenses 2027-01\n/simulate 1500 10x or /simulate 1500 10x 1.5% 2027-01\n\nWith AI, ask “How much did I spend on food this month?” or “What if I buy a monitor for 1500 on card Blue in 10 installments with 200 down?” Queries and simulations never register purchases.'
-    : 'Consultas rápidas sem IA\n/resumo · /saldo · /gastos · /receitas · /vale · /faturas · /parcelas · /acertos · /metas\nMês opcional, exceto para metas. Exemplo /gastos 2027-01\n/simular 1500 10x ou /simular 1500 10x 1,5% 2027-01\n\nCom IA, pergunte “Quanto gastei com alimentação este mês?” ou “E se eu comprar um monitor de 1500 em 10x no cartão ML com 200 de entrada?”. Consultas e simulações nunca cadastram compras.';
+    ? `Quick checks without AI\n${commands}\nOptional month except for goals, e.g. /expenses 2027-01\n/simulate 1500 10x or /simulate 1500 10x 1.5% 2027-01\n\nWith AI, ask “How much did I spend on food this month?” or “What if I buy a monitor for 1500 on card Blue in 10 installments with 200 down?” Queries and simulations never register purchases.`
+    : `Consultas rápidas sem IA\n${commands}\nMês opcional, exceto para metas. Exemplo /gastos 2027-01\n/simular 1500 10x ou /simular 1500 10x 1,5% 2027-01\n\nCom IA, pergunte “Quanto gastei com alimentação este mês?” ou “E se eu comprar um monitor de 1500 em 10x no cartão ML com 200 de entrada?”. Consultas e simulações nunca cadastram compras.`;
 }

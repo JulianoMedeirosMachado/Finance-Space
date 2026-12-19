@@ -1,8 +1,44 @@
-import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { Injectable, OnApplicationBootstrap, ServiceUnavailableException } from '@nestjs/common';
 import type { BotReply } from './integration.schema';
+import { telegramCommands } from './telegram-commands';
 
 @Injectable()
-export class TelegramClient {
+export class TelegramClient implements OnApplicationBootstrap {
+  onApplicationBootstrap() {
+    if (process.env.NODE_ENV === 'production' && this.available()) {
+      // Keep startup independent of Telegram when the host wakes from sleep.
+      void this.publishCommands('');
+      void this.publishCommands('en');
+    }
+  }
+
+  private async publishCommands(language: '' | 'en') {
+    try {
+      const response = await fetch(
+        `https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/setMyCommands`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            scope: { type: 'all_private_chats' },
+            language_code: language,
+            commands: telegramCommands(language === 'en'),
+          }),
+          signal: AbortSignal.timeout(10000),
+          redirect: 'error',
+        },
+      );
+      const body = (await response.json()) as { ok?: boolean; result?: boolean };
+      if (!response.ok || body.ok !== true || body.result !== true) {
+        throw new Error('Telegram rejected the command menu.');
+      }
+    } catch {
+      console.warn(
+        `Telegram command menu sync failed (${language || 'default'}). Will retry on next startup.`,
+      );
+    }
+  }
+
   available() {
     return Boolean(
       process.env.TELEGRAM_BOT_TOKEN &&
