@@ -52,6 +52,14 @@ test('legacy schema upgrades preserve data and goals and contributions survive s
   await original.query('DELETE FROM schema_migrations WHERE version=8');
   await original.query('ALTER TABLE users DROP COLUMN currency');
   await original.query('DELETE FROM schema_migrations WHERE version=10');
+  await original.query(`ALTER TABLE integration_settings
+    DROP CONSTRAINT integration_settings_provider_check,
+    ADD CONSTRAINT integration_settings_provider_check CHECK(provider IN ('deepseek','openrouter'))`);
+  await original.query('DELETE FROM schema_migrations WHERE version=11');
+  await original.query(
+    "INSERT INTO integration_settings(user_id,provider,model) VALUES($1,'openrouter','vendor/model')",
+    [user.id],
+  );
   await original.query('INSERT INTO telegram_updates(update_id,payload) VALUES(2,$1)', [
     JSON.stringify({ message: { text: 'Synthetic unbound legacy message' } }),
   ]);
@@ -59,6 +67,20 @@ test('legacy schema upgrades preserve data and goals and contributions survive s
   const upgraded = new DatabaseService();
   await upgraded.onModuleInit();
   const upgradedFinance = new FinanceService(upgraded);
+  assert.deepEqual(
+    await upgraded.query('SELECT provider,model FROM integration_settings WHERE user_id=$1', [
+      user.id,
+    ]),
+    [{ provider: 'openrouter', model: 'vendor/model' }],
+  );
+  await upgraded.query("UPDATE integration_settings SET provider='nanogpt' WHERE user_id=$1", [
+    user.id,
+  ]);
+  await assert.rejects(
+    upgraded.query("UPDATE integration_settings SET provider='unknown' WHERE user_id=$1", [
+      user.id,
+    ]),
+  );
   const discarded = (
     await upgraded.query('SELECT state,payload,reply FROM telegram_updates WHERE update_id=2')
   )[0];
@@ -119,7 +141,7 @@ test('legacy schema upgrades preserve data and goals and contributions survive s
     (await restarted.query('SELECT version FROM schema_migrations ORDER BY version')).map(
       (row) => row.version,
     ),
-    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
   );
   assert.equal((await new AuthService(restarted).findUser(session.token)).language, 'en-US');
   assert.equal((await new AuthService(restarted).findUser(session.token)).currency, 'USD');

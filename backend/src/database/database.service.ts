@@ -200,6 +200,15 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy, QueryExec
         await database.query('GRANT SELECT(currency) ON public.users TO finance_space_runtime');
         await database.query('INSERT INTO schema_migrations(version) VALUES(10)');
       }
+      const nanoGpt = await database.query(
+        'SELECT version FROM schema_migrations WHERE version=11',
+      );
+      if (nanoGpt.length === 0) {
+        await database.query(`ALTER TABLE integration_settings
+          DROP CONSTRAINT integration_settings_provider_check,
+          ADD CONSTRAINT integration_settings_provider_check CHECK (provider IN ('deepseek','openrouter','nanogpt'))`);
+        await database.query('INSERT INTO schema_migrations(version) VALUES(11)');
+      }
     });
   }
 

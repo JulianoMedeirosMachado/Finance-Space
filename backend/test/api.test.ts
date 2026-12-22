@@ -216,6 +216,27 @@ test(
         200,
       );
       assert.equal((await request('/insights/weekly', 'POST', {}, cookie)).status, 403);
+      const nano = { provider: 'nanogpt', model: 'vendor/model', consent: true };
+      assert.equal((await request('/integrations/ai', 'PUT', nano, cookie)).status, 400);
+      const apiKey = randomBytes(24).toString('hex');
+      assert.equal(
+        (
+          await request(
+            '/integrations/ai',
+            'PUT',
+            { ...nano, apiKey, model: 'vendor/model:online/native' },
+            cookie,
+          )
+        ).status,
+        400,
+      );
+      const savedNano = await request('/integrations/ai', 'PUT', { ...nano, apiKey }, cookie);
+      assert.equal(savedNano.status, 200);
+      const nanoStatus = await savedNano.json();
+      assert.equal(nanoStatus.provider, 'nanogpt');
+      assert.equal(nanoStatus.hasKey, true);
+      assert.ok(!JSON.stringify(nanoStatus).includes(apiKey));
+      assert.equal((await request('/integrations/ai', 'PUT', nano, cookie)).status, 200);
       assert.ok(!JSON.stringify(integrationStatus).includes(aiKey));
       assert.equal((await request('/integrations/telegram/link', 'POST', {}, cookie)).status, 503);
       assert.equal((await request('/integrations/ai', 'DELETE', undefined, cookie)).status, 200);

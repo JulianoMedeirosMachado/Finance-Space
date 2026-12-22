@@ -10,7 +10,7 @@ import type { Currency } from '../common/currency';
 export interface IntegrationSettings extends Record<string, unknown> {
   user_id: string;
   currency?: Currency;
-  provider: 'deepseek' | 'openrouter' | null;
+  provider: AiSettings['provider'] | null;
   model: string | null;
   encrypted_key: string | null;
   telegram_user_id: string | null;

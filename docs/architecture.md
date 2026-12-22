@@ -53,6 +53,8 @@ Legacy import keys and audit rows preserve provenance and backup compatibility. 
 
 ## Optional AI and Telegram integration
 
+Migration 11 extends the existing provider constraint to accept NanoGPT. Each provider has a fixed HTTPS endpoint. NanoGPT uses non-streaming Chat Completions with JSON output and excludes reasoning from the response. The adapter disables context memory and web search, rejects search-enabled model IDs at configuration time and leaves billing and provider routing to NanoGPT.
+
 The integrations module separates fixed-endpoint AI calls, authenticated Telegram transport, account configuration, entry drafts and a database-backed update worker. AES-256-GCM credentials are bound to their owner's UUID through additional authenticated data. The application never returns decrypted keys to clients. The encryption key belongs in the server secret environment, not the database or frontend.
 
 Telegram identities are resolved by the trusted maintenance connection after webhook-secret validation. A ten-minute hashed link token only nominates a candidate; the authenticated website owner must confirm the exact candidate ID. Unlinked users and group chats cannot invoke AI. Settings and drafts have forced owner-scoped RLS. The queue has maintenance-only RLS and contains durable update IDs, leases, retry state and a temporary reply outbox.

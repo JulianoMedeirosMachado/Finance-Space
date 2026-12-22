@@ -80,6 +80,35 @@ test('AI adapter uses fixed HTTPS endpoints, minimal catalogs, JSON validation a
     assert.equal(request.provider.allow_fallbacks, false);
     assert.equal(request.response_format.type, 'json_object');
     assert.equal(request.max_tokens, 800);
+    const nano = { ...credential, provider: 'nanogpt' as const };
+    await ai.test(nano);
+    assert.equal(called, 'https://api.nano-gpt.com/api/v1/chat/completions');
+    assert.equal(request.provider, undefined);
+    assert.equal(request.thinking, undefined);
+    assert.equal(request.model, nano.model);
+    assert.equal(request.response_format.type, 'json_object');
+    assert.equal(request.stream, false);
+    assert.equal(request.memory, false);
+    assert.equal(request.web_search, false);
+    assert.deepEqual(request.reasoning, { exclude: true });
+    output = JSON.stringify({ intent: 'query', topic: 'balance', month: '2026-10' });
+    assert.deepEqual(
+      await ai.interpretMessage(nano, 'What is my balance?', [], 'English'),
+      JSON.parse(output),
+    );
+    output = JSON.stringify({
+      title: 'Monthly review',
+      summary: 'Income exceeded recorded expenses this month.',
+      findings: [
+        {
+          title: 'Spending',
+          detail: 'Recorded expenses were below income.',
+          suggestion: 'Review the remaining planned payments.',
+        },
+      ],
+    });
+    assert.equal((await ai.insights(nano, {}, 'English')).title, 'Monthly review');
+    assert.equal(request.max_tokens, 2200);
     output = JSON.stringify({
       description: 'Paper',
       amount: 2290,
@@ -90,6 +119,7 @@ test('AI adapter uses fixed HTTPS endpoints, minimal catalogs, JSON validation a
       categoryId: null,
       clarification: null,
     });
+    assert.equal((await ai.interpret(nano, 'Paper 22,90', [], 'English')).amount, 2290);
     await ai.interpret(
       { ...credential, provider: 'deepseek' },
       'Paper 22,90',

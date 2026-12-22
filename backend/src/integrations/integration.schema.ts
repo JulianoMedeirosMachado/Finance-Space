@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 export const aiSettingsSchema = z
   .object({
-    provider: z.enum(['deepseek', 'openrouter']),
+    provider: z.enum(['deepseek', 'openrouter', 'nanogpt']),
     model: z
       .string()
       .trim()
@@ -18,7 +18,11 @@ export const aiSettingsSchema = z
       .optional(),
     consent: z.literal(true),
   })
-  .strict();
+  .strict()
+  .refine((input) => input.provider !== 'nanogpt' || !/:online\b/i.test(input.model), {
+    path: ['model'],
+    message: 'Use um modelo NanoGPT sem o sufixo de busca online.',
+  });
 export type AiSettings = z.infer<typeof aiSettingsSchema>;
 
 const actor = z.object({

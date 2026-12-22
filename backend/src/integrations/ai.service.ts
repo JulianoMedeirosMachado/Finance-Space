@@ -2,14 +2,20 @@ import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { z } from 'zod';
 import { currencySchema } from '../common/currency';
 import type { FinanceRecord } from '../finance/finance.schema';
-import { entryProposalSchema } from './integration.schema';
+import { entryProposalSchema, type AiSettings } from './integration.schema';
 import { insightOutputContract, parseInsightResponse } from './insight-response';
 import { mentionedPeople } from './telegram-people';
 import { localToday } from './insights-summary';
 import { looksLikeQuestion, parseReadRequest } from './telegram-request';
 
+const providerOrigins: Record<AiSettings['provider'], string> = {
+  deepseek: 'https://api.deepseek.com',
+  openrouter: 'https://openrouter.ai/api/v1',
+  nanogpt: 'https://api.nano-gpt.com/api/v1',
+};
+
 export interface AiCredential {
-  provider: 'deepseek' | 'openrouter';
+  provider: AiSettings['provider'];
   model: string;
   apiKey: string;
 }
@@ -21,10 +27,7 @@ export class AiService {
     messages: { role: string; content: string }[],
     maxTokens = 800,
   ) {
-    const origin =
-      credential.provider === 'deepseek'
-        ? 'https://api.deepseek.com'
-        : 'https://openrouter.ai/api/v1';
+    const origin = providerOrigins[credential.provider];
     let completion: { content: string; finishReason?: string | null };
     try {
       const response = await fetch(`${origin}/chat/completions`, {
@@ -38,6 +41,9 @@ export class AiService {
           messages,
           max_tokens: maxTokens,
           response_format: { type: 'json_object' },
+          ...(credential.provider === 'nanogpt'
+            ? { stream: false, memory: false, web_search: false, reasoning: { exclude: true } }
+            : {}),
           ...(credential.provider === 'deepseek' ? { thinking: { type: 'disabled' } } : {}),
           ...(credential.provider === 'openrouter'
             ? {

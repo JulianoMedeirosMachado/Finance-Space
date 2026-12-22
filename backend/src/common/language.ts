@@ -58,6 +58,8 @@ const english: Record<string, string> = {
     'The model did not return valid JSON. Choose a compatible model.',
   'Integrações não configuradas no servidor.': 'Integrations are not configured on the server.',
   'Informe a chave de API do provedor selecionado.': 'Enter the API key for the selected provider.',
+  'Use um modelo NanoGPT sem o sufixo de busca online.':
+    'Use a NanoGPT model without the online search suffix.',
   'Configure sua IA no site antes de usar o bot.':
     'Configure your AI on the website before using the bot.',
   'Limite da IA atingido. Aguarde e tente novamente.':

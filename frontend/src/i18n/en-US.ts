@@ -1,4 +1,8 @@
 export const english: Record<string, string> = {
+  'O provedor atual continua ativo até você salvar. A troca substitui a chave e desativa os insights até você confirmar novamente.':
+    'Your current provider stays active until you save. Switching replaces the API key and turns off insights until you enable them again.',
+  'Use o identificador de um modelo de texto do NanoGPT compatível com JSON, sem o sufixo :online. Confira o modo de cobrança da sua chave antes de testar.':
+    'Enter a NanoGPT text model ID that supports JSON, without the :online suffix. Check your key’s billing mode before testing.',
   Calendário: 'Calendar',
   'Calendário financeiro': 'Financial calendar',
   'FLUXO DE CAIXA': 'CASH FLOW',

@@ -7,7 +7,7 @@ import { t } from '../i18n';
 interface IntegrationStatus {
   aiAvailable: boolean;
   telegramAvailable: boolean;
-  provider: 'deepseek' | 'openrouter';
+  provider: 'deepseek' | 'openrouter' | 'nanogpt';
   model: string;
   hasKey: boolean;
   insightsEnabled: boolean;
@@ -15,10 +15,20 @@ interface IntegrationStatus {
   candidate: { id: string; name: string } | null;
 }
 const status = ref<IntegrationStatus | null>(null);
-const provider = ref<'deepseek' | 'openrouter'>('deepseek');
+const provider = ref<IntegrationStatus['provider']>('deepseek');
 const model = ref('');
 const apiKey = ref('');
 const consent = ref(false);
+const hasProviderKey = computed(
+  () => status.value?.hasKey && status.value.provider === provider.value,
+);
+const canUseSavedAi = computed(
+  () =>
+    hasProviderKey.value &&
+    status.value?.aiAvailable &&
+    status.value.model === model.value.trim() &&
+    !apiKey.value,
+);
 const insightsConsent = ref(false);
 const insightsChanged = computed(() =>
   Boolean(status.value && insightsConsent.value !== status.value.insightsEnabled),
@@ -31,6 +41,14 @@ const link = ref('');
 function setStatus(value: IntegrationStatus) {
   status.value = value;
   insightsConsent.value = value.insightsEnabled;
+}
+
+function changeProvider() {
+  apiKey.value = '';
+  model.value = status.value?.provider === provider.value ? status.value.model : '';
+  consent.value = false;
+  error.value = '';
+  notice.value = '';
 }
 
 async function run(operation: () => Promise<void>) {
@@ -129,7 +147,7 @@ async function saveInsights() {
     !busy.value &&
     insightsChanged.value &&
     status.value &&
-    (!insightsConsent.value || (status.value.hasKey && status.value.aiAvailable))
+    (!insightsConsent.value || canUseSavedAi.value)
   ) {
     await run(async () => {
       setStatus(
@@ -165,9 +183,10 @@ async function saveInsights() {
           <div class="form-grid">
             <label
               >{{ t('Provedor') }}
-              <select v-model="provider" @change="apiKey = ''">
+              <select v-model="provider" @change="changeProvider">
                 <option value="deepseek">DeepSeek</option>
                 <option value="openrouter">OpenRouter</option>
+                <option value="nanogpt">NanoGPT</option>
               </select>
             </label>
             <label
@@ -188,15 +207,29 @@ async function saveInsights() {
                 autocomplete="new-password"
                 :spellcheck="false"
                 maxlength="512"
-                :required="!status.hasKey || status.provider !== provider"
+                :required="!hasProviderKey"
                 :placeholder="
-                  status.hasKey && status.provider === provider
+                  hasProviderKey
                     ? t('Chave salva — deixe vazio para manter')
                     : t('Cole sua chave aqui')
                 "
               />
             </label>
           </div>
+          <p v-if="status.hasKey && !hasProviderKey" class="field-hint" role="status">
+            {{
+              t(
+                'O provedor atual continua ativo até você salvar. A troca substitui a chave e desativa os insights até você confirmar novamente.',
+              )
+            }}
+          </p>
+          <p v-if="provider === 'nanogpt'" class="field-hint">
+            {{
+              t(
+                'Use o identificador de um modelo de texto do NanoGPT compatível com JSON, sem o sufixo :online. Confira o modo de cobrança da sua chave antes de testar.',
+              )
+            }}
+          </p>
           <p class="field-hint">
             {{
               t(
@@ -218,7 +251,7 @@ async function saveInsights() {
             <button
               class="button secondary"
               type="button"
-              :disabled="!status.hasKey || !status.aiAvailable"
+              :disabled="!canUseSavedAi"
               @click="testAi"
             >
               {{ t('Testar configuração salva') }}
@@ -226,7 +259,7 @@ async function saveInsights() {
             <button
               class="button secondary"
               type="button"
-              :disabled="!status.hasKey"
+              :disabled="!hasProviderKey"
               @click="removeAi"
             >
               {{ t('Remover chave') }}
@@ -245,7 +278,7 @@ async function saveInsights() {
           <input
             v-model="insightsConsent"
             type="checkbox"
-            :disabled="busy || (!status.insightsEnabled && (!status.hasKey || !status.aiAvailable))"
+            :disabled="busy || (!status.insightsEnabled && !canUseSavedAi)"
             aria-describedby="insights-confirmation-hint"
           />
           <span>
@@ -280,11 +313,7 @@ async function saveInsights() {
           <button
             class="button primary"
             type="submit"
-            :disabled="
-              busy ||
-              !insightsChanged ||
-              (insightsConsent && (!status.hasKey || !status.aiAvailable))
-            "
+            :disabled="busy || !insightsChanged || (insightsConsent && !canUseSavedAi)"
           >
             {{ t('Confirmar preferência dos insights') }}
           </button>

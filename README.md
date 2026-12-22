@@ -138,7 +138,9 @@ In Safari, open the deployed HTTPS site, choose **Share → Add to Home Screen**
 
 ## AI and Telegram
 
-Each user supplies their own DeepSeek or OpenRouter API key. AI insights work without Telegram. For chat entries, the deployment uses one shared bot and each user links a private Telegram account.
+Each user supplies their own DeepSeek, OpenRouter or NanoGPT API key. AI insights work without Telegram. For chat entries, the deployment uses one shared bot and each user links a private Telegram account.
+
+For [NanoGPT](https://docs.nano-gpt.com/introduction), copy the exact text model ID from its catalog and choose a model that supports [JSON output](https://docs.nano-gpt.com/api-reference/endpoint/chat-completion). The app uses the key's billing mode. Check the key settings before testing, especially if you want subscription-only usage. Finance Space disables NanoGPT context memory and web search and rejects `:online` model suffixes. Switching providers requires a new key and turns off insights until you enable them again.
 
 ### Configure the server
 
@@ -184,7 +186,7 @@ Success prints `Telegram webhook registered. Pending updates were preserved.` Th
 
 ### Connect your account and test
 
-1. Open **Settings → AI integration** (**Configurações → Integração IA**). Select DeepSeek or OpenRouter, enter a model ID that supports JSON output and supply your provider API key. Review the data-sharing notice, check the consent box and select **Save AI settings**.
+1. Open **Settings → AI integration** (**Configurações → Integração IA**). Select DeepSeek, OpenRouter or NanoGPT, enter a model ID that supports JSON output and supply your provider API key. Review the data-sharing notice, check the consent box and select **Save AI settings**.
 2. Select **Test saved settings**. This can consume provider credits. Wait at least ten seconds before sending a test entry.
 3. Select **Generate connection link**, then **Open bot in Telegram** and tap **Start**. Keep the link private. It expires in ten minutes.
 4. Return to the integration page and select **Refresh connection**. Check the Telegram name and numeric account ID. Select **Confirm my Telegram account** only if both match. Otherwise use **Cancel pending connection**. This links a Telegram identity across devices. Sending `/start` alone does not identify a Finance Space user.
