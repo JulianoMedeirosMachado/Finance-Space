@@ -6,6 +6,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { AuthService } from '../src/auth/auth.service';
+import { translateMessage } from '../src/common/language';
 import { DatabaseService } from '../src/database/database.service';
 import { FinanceService } from '../src/finance/finance.service';
 import { monthlyEntries } from '../src/finance/calculations';
@@ -78,12 +79,19 @@ test('AI adapter uses fixed HTTPS endpoints, minimal catalogs, JSON validation a
     assert.equal(called, 'https://openrouter.ai/api/v1/chat/completions');
     assert.equal(request.provider.data_collection, 'deny');
     assert.equal(request.provider.allow_fallbacks, false);
+    assert.equal(request.provider.require_parameters, true);
+    assert.equal(request.provider.zdr, undefined);
+    assert.deepEqual(request.plugins, [{ id: 'web', enabled: false }]);
     assert.equal(request.response_format.type, 'json_object');
     assert.equal(request.max_tokens, 800);
+    await ai.test({ ...credential, openRouterZdr: true });
+    assert.equal(request.provider.zdr, true);
+    assert.equal(request.provider.data_collection, 'deny');
     const nano = { ...credential, provider: 'nanogpt' as const };
     await ai.test(nano);
     assert.equal(called, 'https://api.nano-gpt.com/api/v1/chat/completions');
     assert.equal(request.provider, undefined);
+    assert.equal(request.plugins, undefined);
     assert.equal(request.thinking, undefined);
     assert.equal(request.model, nano.model);
     assert.equal(request.response_format.type, 'json_object');
@@ -283,6 +291,56 @@ test('AI adapter uses fixed HTTPS endpoints, minimal catalogs, JSON validation a
   }
 });
 
+test('OpenRouter blocks online variants before sending even previously saved models', async (t) => {
+  const fetch = t.mock.method(globalThis, 'fetch', async () => new Response(null));
+  const ai = new AiService();
+  const config = { provider: 'openrouter' as const, apiKey: randomUUID(), consent: true };
+  assert.ok(aiSettingsSchema.safeParse({ ...config, model: 'vendor/model:free' }).success);
+  for (const model of [
+    'vendor/model:online',
+    'vendor/model:free:ONLINE',
+    'vendor/model:online:free',
+  ]) {
+    assert.equal(aiSettingsSchema.safeParse({ ...config, model }).success, false);
+    await assert.rejects(ai.test({ ...config, model }), /:online/);
+  }
+  assert.equal(fetch.mock.callCount(), 0);
+});
+
+test('OpenRouter reports safe localized errors without retries or partial successes', async (t) => {
+  const ai = new AiService();
+  const credential = {
+    provider: 'openrouter' as const,
+    apiKey: randomUUID(),
+    model: 'vendor/model',
+    openRouterZdr: true,
+  };
+  const secret = credential.apiKey;
+  const choice = { message: { content: '{"ok":true}' }, finish_reason: 'stop' };
+  const cases: [number, unknown, RegExp][] = [
+    [401, null, /valid and active/],
+    [402, { error: { message: secret } }, /credits/],
+    [402, { error: { metadata: { reason: 'in_flight_budget_exhausted' } } }, /Other requests/],
+    [403, {}, /permissions/],
+    [404, {}, /supports JSON/],
+    [429, {}, /rate limit/],
+    [503, { error: { message: 'No endpoints match your data policy ' + secret } }, /privacy/],
+    [503, { error: { message: secret } }, /unavailable/],
+    [200, { error: { code: 402, message: secret }, choices: [choice] }, /credits/],
+    [200, { choices: [{ ...choice, error: { code: '429', message: secret } }] }, /rate limit/],
+  ];
+  const fetch = t.mock.method(globalThis, 'fetch', async () => new Response(null));
+  for (const [status, body, expected] of cases) {
+    fetch.mock.mockImplementationOnce(async () => Response.json(body, { status }));
+    await assert.rejects(ai.test(credential), (error: Error) => {
+      assert.ok(!error.message.includes(secret));
+      assert.match(translateMessage(error.message, 'en-US'), expected);
+      return true;
+    });
+  }
+  assert.equal(fetch.mock.callCount(), cases.length);
+});
+
 class FakeAi extends AiService {
   calls: AiCredential[] = [];
   proposal!: EntryProposal;
@@ -381,6 +439,7 @@ test(
       await service().saveAi(bob.id, {
         provider: 'openrouter',
         model: 'vendor/model-b',
+        openRouterZdr: true,
         apiKey: bobKey,
         consent: true,
       });
@@ -627,10 +686,13 @@ test(
       await service().handle(message(30, 202, 'Coffee 22,90 in checking'));
       assert.equal(ai.calls.at(-1)!.apiKey, bobKey);
       assert.equal(ai.calls.at(-1)!.provider, 'openrouter');
+      assert.equal(ai.calls.at(-1)!.openRouterZdr, true);
+      assert.equal((await service().status(alice.id)).openRouterZdr, false);
       const bobDraft = (
         await database.query('SELECT id FROM telegram_drafts WHERE user_id=$1', [bob.id])
       )[0];
       await service().repository.deleteAi(bob.id);
+      assert.equal((await service().status(bob.id)).openRouterZdr, false);
       await service().handle(callback(31, 202, `confirm:${bobDraft.id}`));
       assert.equal(
         (await new FinanceService(database).list(bob.id)).filter(

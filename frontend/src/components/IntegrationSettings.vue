@@ -9,6 +9,7 @@ interface IntegrationStatus {
   telegramAvailable: boolean;
   provider: 'deepseek' | 'openrouter' | 'nanogpt';
   model: string;
+  openRouterZdr: boolean;
   hasKey: boolean;
   insightsEnabled: boolean;
   telegram: { id: string; name: string } | null;
@@ -17,6 +18,7 @@ interface IntegrationStatus {
 const status = ref<IntegrationStatus | null>(null);
 const provider = ref<IntegrationStatus['provider']>('deepseek');
 const model = ref('');
+const openRouterZdr = ref(false);
 const apiKey = ref('');
 const consent = ref(false);
 const hasProviderKey = computed(
@@ -27,6 +29,7 @@ const canUseSavedAi = computed(
     hasProviderKey.value &&
     status.value?.aiAvailable &&
     status.value.model === model.value.trim() &&
+    status.value.openRouterZdr === openRouterZdr.value &&
     !apiKey.value,
 );
 const insightsConsent = ref(false);
@@ -46,6 +49,7 @@ function setStatus(value: IntegrationStatus) {
 function changeProvider() {
   apiKey.value = '';
   model.value = status.value?.provider === provider.value ? status.value.model : '';
+  openRouterZdr.value = provider.value === 'openrouter' && Boolean(status.value?.openRouterZdr);
   consent.value = false;
   error.value = '';
   notice.value = '';
@@ -74,6 +78,7 @@ onMounted(() =>
     await refresh();
     provider.value = status.value!.provider;
     model.value = status.value!.model;
+    openRouterZdr.value = status.value!.openRouterZdr;
   }),
 );
 
@@ -84,6 +89,7 @@ async function saveAi() {
         method: 'PUT',
         body: JSON.stringify({
           provider: provider.value,
+          ...(provider.value === 'openrouter' ? { openRouterZdr: openRouterZdr.value } : {}),
           model: model.value,
           consent: consent.value,
           ...(apiKey.value ? { apiKey: apiKey.value } : {}),
@@ -107,6 +113,7 @@ async function removeAi() {
     setStatus(await api<IntegrationStatus>('/integrations/ai', { method: 'DELETE' }));
     apiKey.value = '';
     model.value = '';
+    openRouterZdr.value = false;
     consent.value = false;
     insightsConsent.value = false;
     notice.value = t('Chave removida. Os rascunhos pendentes foram cancelados.');
@@ -223,6 +230,30 @@ async function saveInsights() {
               )
             }}
           </p>
+          <template v-if="provider === 'openrouter'">
+            <p class="field-hint">
+              {{
+                t(
+                  'Escolha um modelo de texto compatível com JSON, sem o sufixo :online. Desative a busca na web nas configurações do OpenRouter.',
+                )
+              }}
+            </p>
+            <label class="integration-consent">
+              <input v-model="openRouterZdr" type="checkbox" aria-describedby="zdr-hint" />
+              <span>
+                <span class="integration-consent-title">{{
+                  t('Solicitar retenção zero de dados (ZDR)')
+                }}</span>
+                <span id="zdr-hint" class="integration-consent-description">
+                  {{
+                    t(
+                      'Ao salvar, o OpenRouter limitará os provedores disponíveis. Sua conta ainda pode permitir retenção por segurança. Confira as opções de privacidade no OpenRouter.',
+                    )
+                  }}
+                </span>
+              </span>
+            </label>
+          </template>
           <p v-if="provider === 'nanogpt'" class="field-hint">
             {{
               t(

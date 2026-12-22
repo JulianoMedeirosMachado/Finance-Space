@@ -142,6 +142,12 @@ Each user supplies their own DeepSeek, OpenRouter or NanoGPT API key. AI insight
 
 For [NanoGPT](https://docs.nano-gpt.com/introduction), copy the exact text model ID from its catalog and choose a model that supports [JSON output](https://docs.nano-gpt.com/api-reference/endpoint/chat-completion). The app uses the key's billing mode. Check the key settings before testing, especially if you want subscription-only usage. Finance Space disables NanoGPT context memory and web search and rejects `:online` model suffixes. Switching providers requires a new key and turns off insights until you enable them again.
 
+### OpenRouter privacy
+
+Choose a text model with JSON support. Remove `:online` from any existing model ID and save again. Finance Space blocks this suffix before sending data and asks OpenRouter to disable the web plugin on every request. Turn off web search in your [OpenRouter plugin settings](https://openrouter.ai/docs/guides/features/plugins) too. An organization can enforce settings that override individual requests.
+
+To restrict routing further, select **Request zero data retention (ZDR)** in **AI integration** and save. The option starts off for existing accounts. When enabled, it applies to connection tests, Telegram and insights. Check [OpenRouter privacy settings](https://openrouter.ai/docs/guides/features/zdr) for safety retention exceptions. Fewer providers may be available. If no route meets your requirements, choose another compatible model. Finance Space never retries with weaker privacy settings.
+
 ### Configure the server
 
 Set `INTEGRATION_ENCRYPTION_KEY` on the backend to the base64 encoding of 32 random bytes. Generate it once in a private terminal.

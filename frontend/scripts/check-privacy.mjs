@@ -420,6 +420,7 @@ try {
       telegramAvailable: true,
       provider: 'deepseek',
       model: 'test-model',
+      openRouterZdr: false,
       hasKey: true,
       insightsEnabled: false,
       telegram: null,
@@ -429,7 +430,11 @@ try {
     try {
       globalThis.fetch = async (url, options) => {
         requests.push({ url: String(url), method: options.method, body: options.body });
-        if (options.method === 'PATCH') {
+        if (options.method === 'PUT') {
+          assert.equal(String(url), '/api/integrations/ai');
+          const { provider, model, openRouterZdr } = JSON.parse(options.body);
+          saved = { ...saved, provider, model, openRouterZdr, hasKey: true };
+        } else if (options.method === 'PATCH') {
           assert.equal(String(url), '/api/integrations/insights');
           if (pause) {
             await new Promise((resolve) => {
@@ -456,6 +461,7 @@ try {
       const nanoSettings = await renderSettings();
       assert.match(nanoSettings, /value="nanogpt" selected>NanoGPT/);
       assert.match(nanoSettings, /NanoGPT text model ID/);
+      assert.doesNotMatch(nanoSettings, /Request zero data retention/);
       assert.match(nanoSettings, /Your current provider stays active/);
       assert.match(nanoSettings, /<button[^>]*disabled[^>]*>Test saved settings/);
       assert.match(nanoSettings, /<button[^>]*disabled[^>]*>Remove key/);
@@ -521,6 +527,31 @@ try {
             request.url === '/api/integrations' || request.url === '/api/integrations/insights',
         ),
       );
+      settings.provider.value = 'openrouter';
+      settings.changeProvider();
+      assert.match(await renderSettings(), /Request zero data retention/);
+      assert.equal(settings.openRouterZdr.value, false);
+      settings.openRouterZdr.value = true;
+      settings.model.value = 'vendor/model';
+      settings.apiKey.value = 'synthetic-test-key';
+      settings.consent.value = true;
+      assert.equal(requests.length, beforeBlocked);
+      await settings.saveAi();
+      assert.equal(saved.openRouterZdr, true);
+      assert.equal(settings.canUseSavedAi.value, true);
+      settings.openRouterZdr.value = false;
+      assert.equal(settings.canUseSavedAi.value, false);
+      assert.equal(saved.openRouterZdr, true);
+      settings.provider.value = 'deepseek';
+      settings.changeProvider();
+      assert.equal(settings.openRouterZdr.value, false);
+      settings.provider.value = 'openrouter';
+      settings.changeProvider();
+      assert.equal(settings.openRouterZdr.value, true);
+      settings.openRouterZdr.value = false;
+      settings.consent.value = true;
+      await settings.saveAi();
+      assert.equal(saved.openRouterZdr, false);
     } finally {
       globalThis.fetch = previousFetch;
     }

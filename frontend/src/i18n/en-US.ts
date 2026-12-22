@@ -1,4 +1,9 @@
 export const english: Record<string, string> = {
+  'Escolha um modelo de texto compatível com JSON, sem o sufixo :online. Desative a busca na web nas configurações do OpenRouter.':
+    'Choose a text model that supports JSON, without the :online suffix. Turn off web search in your OpenRouter settings.',
+  'Solicitar retenção zero de dados (ZDR)': 'Request zero data retention (ZDR)',
+  'Ao salvar, o OpenRouter limitará os provedores disponíveis. Sua conta ainda pode permitir retenção por segurança. Confira as opções de privacidade no OpenRouter.':
+    'Once saved, OpenRouter will restrict the available providers. Your account may still allow safety retention. Check your privacy settings in OpenRouter.',
   'O provedor atual continua ativo até você salvar. A troca substitui a chave e desativa os insights até você confirmar novamente.':
     'Your current provider stays active until you save. Switching replaces the API key and turns off insights until you enable them again.',
   'Use o identificador de um modelo de texto do NanoGPT compatível com JSON, sem o sufixo :online. Confira o modo de cobrança da sua chave antes de testar.':

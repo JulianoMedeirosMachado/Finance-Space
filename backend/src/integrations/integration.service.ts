@@ -44,6 +44,7 @@ export class IntegrationService {
       telegramAvailable: this.telegram.available(),
       provider: settings?.provider || 'deepseek',
       model: settings?.model || '',
+      openRouterZdr: Boolean(settings?.openrouter_zdr),
       hasKey: Boolean(settings?.encrypted_key),
       insightsEnabled: Boolean(settings?.insights_enabled),
       telegram: settings?.telegram_user_id
@@ -73,6 +74,7 @@ export class IntegrationService {
       credential = {
         provider: settings.provider,
         model: settings.model,
+        openRouterZdr: settings.openrouter_zdr,
         apiKey: this.vault.decrypt(settings.encrypted_key, settings.user_id),
       };
     } else {

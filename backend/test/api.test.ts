@@ -216,6 +216,24 @@ test(
         200,
       );
       assert.equal((await request('/insights/weekly', 'POST', {}, cookie)).status, 403);
+      const router = { provider: 'openrouter', model: 'vendor/model', consent: true };
+      const setRouter = (options: object) =>
+        request('/integrations/ai', 'PUT', { ...router, ...options }, cookie);
+      assert.equal(
+        (await setRouter({ model: 'vendor/model:free:online', apiKey: aiKey })).status,
+        400,
+      );
+      assert.equal((await setRouter({ apiKey: aiKey, openRouterZdr: 'false' })).status, 400);
+      assert.equal((await setRouter({ provider: 'deepseek', openRouterZdr: true })).status, 400);
+      const savedRouter = await setRouter({
+        apiKey: randomBytes(24).toString('hex'),
+        openRouterZdr: true,
+      });
+      assert.equal(savedRouter.status, 200);
+      assert.equal((await savedRouter.json()).openRouterZdr, true);
+      assert.equal((await (await setRouter({})).json()).openRouterZdr, true);
+      assert.equal((await (await setRouter({ openRouterZdr: false })).json()).openRouterZdr, false);
+      assert.equal((await (await setRouter({ openRouterZdr: true })).json()).openRouterZdr, true);
       const nano = { provider: 'nanogpt', model: 'vendor/model', consent: true };
       assert.equal((await request('/integrations/ai', 'PUT', nano, cookie)).status, 400);
       const apiKey = randomBytes(24).toString('hex');
@@ -234,6 +252,7 @@ test(
       assert.equal(savedNano.status, 200);
       const nanoStatus = await savedNano.json();
       assert.equal(nanoStatus.provider, 'nanogpt');
+      assert.equal(nanoStatus.openRouterZdr, false);
       assert.equal(nanoStatus.hasKey, true);
       assert.ok(!JSON.stringify(nanoStatus).includes(apiKey));
       assert.equal((await request('/integrations/ai', 'PUT', nano, cookie)).status, 200);

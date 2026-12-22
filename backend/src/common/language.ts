@@ -58,8 +58,26 @@ const english: Record<string, string> = {
     'The model did not return valid JSON. Choose a compatible model.',
   'Integrações não configuradas no servidor.': 'Integrations are not configured on the server.',
   'Informe a chave de API do provedor selecionado.': 'Enter the API key for the selected provider.',
-  'Use um modelo NanoGPT sem o sufixo de busca online.':
-    'Use a NanoGPT model without the online search suffix.',
+  'Remova o sufixo :online do modelo na Integração IA. A busca na web não é permitida.':
+    'Remove the :online suffix from the model in AI integration. Web search is not allowed.',
+  'A opção ZDR está disponível apenas no OpenRouter.':
+    'The ZDR option is only available with OpenRouter.',
+  'Confira se a chave do OpenRouter é válida e está ativa.':
+    'Check that your OpenRouter API key is valid and active.',
+  'Outras solicitações estão usando o limite do OpenRouter. Aguarde antes de tentar novamente.':
+    'Other requests are using your OpenRouter budget. Wait before trying again.',
+  'Créditos ou limite da chave insuficientes no OpenRouter. Confira o saldo e o limite da chave.':
+    'Insufficient OpenRouter credits or API key budget. Check your balance and key limit.',
+  'O OpenRouter recusou a solicitação. Confira as permissões da chave e as políticas da conta.':
+    'OpenRouter declined the request. Check your API key permissions and account policies.',
+  'Limite de solicitações do OpenRouter atingido. Aguarde antes de tentar novamente.':
+    'OpenRouter rate limit reached. Wait before trying again.',
+  'Confira o modelo do OpenRouter. Escolha um modelo disponível que aceite JSON e atenda às suas opções de privacidade.':
+    'Check your OpenRouter model. Choose an available model that supports JSON and meets your privacy settings.',
+  'O OpenRouter ou o provedor do modelo está indisponível. Tente novamente mais tarde.':
+    'OpenRouter or the model provider is unavailable. Try again later.',
+  'Não foi possível obter uma resposta válida do OpenRouter. Tente novamente mais tarde.':
+    'Could not get a valid response from OpenRouter. Try again later.',
   'Configure sua IA no site antes de usar o bot.':
     'Configure your AI on the website before using the bot.',
   'Limite da IA atingido. Aguarde e tente novamente.':

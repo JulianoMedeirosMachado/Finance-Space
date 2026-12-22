@@ -56,6 +56,8 @@ test('legacy schema upgrades preserve data and goals and contributions survive s
     DROP CONSTRAINT integration_settings_provider_check,
     ADD CONSTRAINT integration_settings_provider_check CHECK(provider IN ('deepseek','openrouter'))`);
   await original.query('DELETE FROM schema_migrations WHERE version=11');
+  await original.query('ALTER TABLE integration_settings DROP COLUMN openrouter_zdr');
+  await original.query('DELETE FROM schema_migrations WHERE version=12');
   await original.query(
     "INSERT INTO integration_settings(user_id,provider,model) VALUES($1,'openrouter','vendor/model')",
     [user.id],
@@ -68,10 +70,11 @@ test('legacy schema upgrades preserve data and goals and contributions survive s
   await upgraded.onModuleInit();
   const upgradedFinance = new FinanceService(upgraded);
   assert.deepEqual(
-    await upgraded.query('SELECT provider,model FROM integration_settings WHERE user_id=$1', [
-      user.id,
-    ]),
-    [{ provider: 'openrouter', model: 'vendor/model' }],
+    await upgraded.query(
+      'SELECT provider,model,openrouter_zdr FROM integration_settings WHERE user_id=$1',
+      [user.id],
+    ),
+    [{ provider: 'openrouter', model: 'vendor/model', openrouter_zdr: false }],
   );
   await upgraded.query("UPDATE integration_settings SET provider='nanogpt' WHERE user_id=$1", [
     user.id,
@@ -141,7 +144,7 @@ test('legacy schema upgrades preserve data and goals and contributions survive s
     (await restarted.query('SELECT version FROM schema_migrations ORDER BY version')).map(
       (row) => row.version,
     ),
-    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
   );
   assert.equal((await new AuthService(restarted).findUser(session.token)).language, 'en-US');
   assert.equal((await new AuthService(restarted).findUser(session.token)).currency, 'USD');

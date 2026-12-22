@@ -13,6 +13,7 @@ export interface IntegrationSettings extends Record<string, unknown> {
   provider: AiSettings['provider'] | null;
   model: string | null;
   encrypted_key: string | null;
+  openrouter_zdr: boolean;
   telegram_user_id: string | null;
   telegram_name: string | null;
   telegram_link_version: number;
@@ -68,11 +69,19 @@ export class IntegrationRepository {
   async saveAi(userId: string, input: AiSettings, encrypted: string) {
     await this.database.forUser(userId, async (database) => {
       await database.query(
-        `INSERT INTO integration_settings(user_id,provider,model,encrypted_key) VALUES($1,$2,$3,$4)
+        `INSERT INTO integration_settings(user_id,provider,model,encrypted_key,openrouter_zdr)
+      VALUES($1,$2,$3,$4,COALESCE($5,FALSE))
       ON CONFLICT(user_id) DO UPDATE SET provider=$2,model=$3,encrypted_key=$4,updated_at=NOW(),
+      openrouter_zdr=COALESCE($5,integration_settings.openrouter_zdr),
       insights_enabled=CASE WHEN integration_settings.provider IS DISTINCT FROM $2 THEN false ELSE integration_settings.insights_enabled END,
       insights_version=integration_settings.insights_version+1,telegram_link_version=integration_settings.telegram_link_version+1`,
-        [userId, input.provider, input.model, encrypted],
+        [
+          userId,
+          input.provider,
+          input.model,
+          encrypted,
+          input.provider === 'openrouter' ? (input.openRouterZdr ?? null) : false,
+        ],
       );
       await database.query(
         "UPDATE telegram_drafts SET state='cancelled' WHERE user_id=$1 AND state='pending'",
@@ -84,7 +93,7 @@ export class IntegrationRepository {
   async deleteAi(userId: string) {
     await this.database.forUser(userId, async (database) => {
       await database.query(
-        'UPDATE integration_settings SET provider=NULL,model=NULL,encrypted_key=NULL,insights_enabled=false,insights_version=insights_version+1,telegram_link_version=telegram_link_version+1,updated_at=NOW() WHERE user_id=$1',
+        'UPDATE integration_settings SET provider=NULL,model=NULL,encrypted_key=NULL,openrouter_zdr=false,insights_enabled=false,insights_version=insights_version+1,telegram_link_version=telegram_link_version+1,updated_at=NOW() WHERE user_id=$1',
         [userId],
       );
       await database.query(

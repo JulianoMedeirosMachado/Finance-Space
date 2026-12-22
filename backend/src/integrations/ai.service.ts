@@ -1,8 +1,14 @@
-import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { BadRequestException, Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { z } from 'zod';
 import { currencySchema } from '../common/currency';
 import type { FinanceRecord } from '../finance/finance.schema';
-import { entryProposalSchema, type AiSettings } from './integration.schema';
+import {
+  allowsAiModel,
+  onlineModelMessage,
+  entryProposalSchema,
+  type AiSettings,
+} from './integration.schema';
+import { openRouterErrorMessage } from './openrouter-error';
 import { insightOutputContract, parseInsightResponse } from './insight-response';
 import { mentionedPeople } from './telegram-people';
 import { localToday } from './insights-summary';
@@ -18,6 +24,7 @@ export interface AiCredential {
   provider: AiSettings['provider'];
   model: string;
   apiKey: string;
+  openRouterZdr?: boolean;
 }
 
 @Injectable()
@@ -28,7 +35,11 @@ export class AiService {
     maxTokens = 800,
   ) {
     const origin = providerOrigins[credential.provider];
+    if (!allowsAiModel(credential.provider, credential.model)) {
+      throw new BadRequestException(onlineModelMessage);
+    }
     let completion: { content: string; finishReason?: string | null };
+    let providerError: string | undefined;
     try {
       const response = await fetch(`${origin}/chat/completions`, {
         method: 'POST',
@@ -47,7 +58,9 @@ export class AiService {
           ...(credential.provider === 'deepseek' ? { thinking: { type: 'disabled' } } : {}),
           ...(credential.provider === 'openrouter'
             ? {
+                plugins: [{ id: 'web', enabled: false }],
                 provider: {
+                  ...(credential.openRouterZdr ? { zdr: true } : {}),
                   data_collection: 'deny',
                   require_parameters: true,
                   allow_fallbacks: false,
@@ -58,7 +71,11 @@ export class AiService {
         signal: AbortSignal.timeout(45000),
         redirect: 'error',
       });
-      if (response.ok) {
+      const payload: unknown = await response.json().catch(() => null);
+      if (credential.provider === 'openrouter') {
+        providerError = openRouterErrorMessage(response.status, payload);
+      }
+      if (response.ok && !providerError) {
         const body = z
           .object({
             choices: z
@@ -70,7 +87,7 @@ export class AiService {
               )
               .min(1),
           })
-          .parse(await response.json());
+          .parse(payload);
         completion = {
           content: body.choices[0].message.content ?? '',
           finishReason: body.choices[0].finish_reason,
@@ -80,7 +97,10 @@ export class AiService {
       }
     } catch {
       throw new ServiceUnavailableException(
-        'Não foi possível consultar a IA. Confira a chave, o modelo e os créditos.',
+        providerError ??
+          (credential.provider === 'openrouter'
+            ? 'Não foi possível obter uma resposta válida do OpenRouter. Tente novamente mais tarde.'
+            : 'Não foi possível consultar a IA. Confira a chave, o modelo e os créditos.'),
       );
     }
     let content: string;

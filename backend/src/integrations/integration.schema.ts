@@ -1,8 +1,16 @@
 import { z } from 'zod';
 
+export const onlineModelMessage =
+  'Remova o sufixo :online do modelo na Integração IA. A busca na web não é permitida.';
+
+export function allowsAiModel(provider: string, model: string) {
+  return !(['openrouter', 'nanogpt'].includes(provider) && /:online\b/i.test(model));
+}
+
 export const aiSettingsSchema = z
   .object({
     provider: z.enum(['deepseek', 'openrouter', 'nanogpt']),
+    openRouterZdr: z.boolean().optional(),
     model: z
       .string()
       .trim()
@@ -19,9 +27,13 @@ export const aiSettingsSchema = z
     consent: z.literal(true),
   })
   .strict()
-  .refine((input) => input.provider !== 'nanogpt' || !/:online\b/i.test(input.model), {
+  .refine((input) => allowsAiModel(input.provider, input.model), {
     path: ['model'],
-    message: 'Use um modelo NanoGPT sem o sufixo de busca online.',
+    message: onlineModelMessage,
+  })
+  .refine((input) => !input.openRouterZdr || input.provider === 'openrouter', {
+    path: ['openRouterZdr'],
+    message: 'A opção ZDR está disponível apenas no OpenRouter.',
   });
 export type AiSettings = z.infer<typeof aiSettingsSchema>;
 

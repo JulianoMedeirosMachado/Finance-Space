@@ -209,6 +209,15 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy, QueryExec
           ADD CONSTRAINT integration_settings_provider_check CHECK (provider IN ('deepseek','openrouter','nanogpt'))`);
         await database.query('INSERT INTO schema_migrations(version) VALUES(11)');
       }
+      const openRouterPrivacy = await database.query(
+        'SELECT version FROM schema_migrations WHERE version=12',
+      );
+      if (openRouterPrivacy.length === 0) {
+        await database.query(
+          'ALTER TABLE integration_settings ADD COLUMN openrouter_zdr BOOLEAN NOT NULL DEFAULT FALSE',
+        );
+        await database.query('INSERT INTO schema_migrations(version) VALUES(12)');
+      }
     });
   }
 
