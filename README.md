@@ -226,6 +226,10 @@ Questions and simulations are read-only. They create no drafts or financial reco
 
 Send one complete text message of up to 1,500 characters. Replace the example account, card and person names with your own. Use amounts in your account's display currency. Specify the date and reporting month if needed, especially the first invoice month for a card purchase. Check suggested names carefully. For instance, `ML` may suggest a saved Mercado Pago card.
 
+Send up to **six entries** in one message, in a sentence or one per line. For example, `Padaria 12,50 e mercado 70,50, ambos no VA` makes two meal allowance drafts. You can also mix payment methods, as in `Lunch 22 on meal allowance, fuel 80 on card Blue and coffee 7 from Checking`. A shared purchase or installment plan counts as one item.
+
+Check that every item appears once with the right payment method. **Review** opens an individual draft to confirm or cancel. Return to the original preview to handle the others. **Confirm all pending** and **Cancel all pending** skip previously handled items. Very long previews require individual confirmation. If the bot asks for clarification instead of showing buttons, resend the entire corrected list.
+
 | Example message                                                                                    | Result after confirmation                                     |
 | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | `Shoes 300 on card Blue`                                                                           | One card purchase                                             |
@@ -260,7 +264,7 @@ The provider receives aggregates for the closed period and its comparison period
 
 - Provider keys are encrypted with AES-256-GCM and bound to the owner. The API never sends a saved key back to the browser. The server can decrypt it for provider calls.
 - Telegram receives chat messages. For interpretation, the AI provider receives the message text, IDs and names of the user's accounts, cards and categories, and IDs and matching name words for people mentioned in the message. The reference limit is 300. Keep unrelated private details out of messages. OpenRouter requests disable provider fallbacks and request providers that disallow data collection. Check the provider's own retention terms.
-- Each account can make one AI call per ten seconds and 100 per database day across tests, Telegram and insights. Failed calls also count. Output limits are 800 tokens for tests and chat entries and 2,200 for insights. Set spending limits with the provider.
+- Each account can make one AI call per ten seconds and 100 per database day across tests, Telegram and insights. Failed calls also count. The output limit is 800 tokens for tests, queries and simple entries, 3,000 for possible batches (multiple numbers or lines), and 2,200 for insights. Reviewing or confirming drafts uses no AI credits. Set spending limits with the provider.
 - Group chats and unlinked users cannot invoke AI. The queue admits up to 20 updates per minute and eight outstanding updates per Telegram identity. The worker runs while the API is awake and stops after six attempts per job. A reply can repeat after a restart. Repeated confirmation of the same draft cannot duplicate the entry.
 - Terminal jobs clear private payloads and replies. Update IDs remain for deduplication. The worker removes drafts 30 days after expiry and inactive actor rows after 30 days if no jobs reference them. See [integration architecture](docs/architecture.md#optional-ai-and-telegram-integration) for ownership checks and upgrade behavior.
 

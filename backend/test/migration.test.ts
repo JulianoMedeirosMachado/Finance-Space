@@ -58,6 +58,8 @@ test('legacy schema upgrades preserve data and goals and contributions survive s
   await original.query('DELETE FROM schema_migrations WHERE version=11');
   await original.query('ALTER TABLE integration_settings DROP COLUMN openrouter_zdr');
   await original.query('DELETE FROM schema_migrations WHERE version=12');
+  await original.query('ALTER TABLE telegram_drafts DROP COLUMN item_index, ADD UNIQUE(update_id)');
+  await original.query('DELETE FROM schema_migrations WHERE version=13');
   await original.query(
     "INSERT INTO integration_settings(user_id,provider,model) VALUES($1,'openrouter','vendor/model')",
     [user.id],
@@ -90,6 +92,11 @@ test('legacy schema upgrades preserve data and goals and contributions survive s
   assert.equal(discarded.state, 'done');
   assert.deepEqual(discarded.payload, {});
   assert.equal(discarded.reply, null);
+  assert.equal(
+    (await upgraded.query('SELECT item_index FROM telegram_drafts WHERE id=$1', [legacyDraftId]))[0]
+      .item_index,
+    0,
+  );
   assert.equal(
     (
       await upgraded.query('SELECT split_entries FROM telegram_drafts WHERE id=$1', [legacyDraftId])
@@ -144,7 +151,7 @@ test('legacy schema upgrades preserve data and goals and contributions survive s
     (await restarted.query('SELECT version FROM schema_migrations ORDER BY version')).map(
       (row) => row.version,
     ),
-    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
   );
   assert.equal((await new AuthService(restarted).findUser(session.token)).language, 'en-US');
   assert.equal((await new AuthService(restarted).findUser(session.token)).currency, 'USD');

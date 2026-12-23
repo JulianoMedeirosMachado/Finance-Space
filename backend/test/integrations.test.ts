@@ -127,7 +127,9 @@ test('AI adapter uses fixed HTTPS endpoints, minimal catalogs, JSON validation a
       categoryId: null,
       clarification: null,
     });
-    assert.equal((await ai.interpret(nano, 'Paper 22,90', [], 'English')).amount, 2290);
+    const paper = await ai.interpret(nano, 'Paper 22,90', [], 'English');
+    assert.ok('amount' in paper);
+    assert.equal(paper.amount, 2290);
     await ai.interpret(
       { ...credential, provider: 'deepseek' },
       'Paper 22,90',
@@ -187,6 +189,7 @@ test('AI adapter uses fixed HTTPS endpoints, minimal catalogs, JSON validation a
       ],
       'English',
     );
+    assert.ok('personId' in assigned);
     assert.equal(assigned.personId, personId);
     assert.equal(assigned.personMentioned, true);
     assert.ok(JSON.stringify(request.messages).includes(personId));
@@ -208,6 +211,7 @@ test('AI adapter uses fixed HTTPS endpoints, minimal catalogs, JSON validation a
       [],
       'English',
     );
+    assert.ok('nature' in monthlyIncome);
     assert.equal(monthlyIncome.nature, 'income');
     assert.equal(monthlyIncome.recurrence, 'monthly');
     assert.equal(monthlyIncome.day, 5);
@@ -230,6 +234,7 @@ test('AI adapter uses fixed HTTPS endpoints, minimal catalogs, JSON validation a
       [],
       'English',
     );
+    assert.ok('participants' in extractedSplit);
     assert.equal(extractedSplit.participants.length, 2);
     assert.equal(extractedSplit.participants[0].percentage, null);
     assert.equal(extractedSplit.participants[1].percentage, 50);
@@ -247,6 +252,7 @@ test('AI adapter uses fixed HTTPS endpoints, minimal catalogs, JSON validation a
         clarification: null,
       });
       const benefit = await ai.interpret(credential, 'Meal allowance 22.90', [], 'English');
+      assert.ok('paymentType' in benefit);
       assert.equal(benefit.paymentType, 'meal_allowance');
       assert.equal(benefit.nature, nature);
       assert.equal(benefit.cardId, null);

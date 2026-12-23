@@ -218,6 +218,16 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy, QueryExec
         );
         await database.query('INSERT INTO schema_migrations(version) VALUES(12)');
       }
+      const telegramBatches = await database.query(
+        'SELECT version FROM schema_migrations WHERE version=13',
+      );
+      if (telegramBatches.length === 0) {
+        await database.query(`ALTER TABLE telegram_drafts
+          DROP CONSTRAINT telegram_drafts_update_id_key,
+          ADD COLUMN item_index SMALLINT NOT NULL DEFAULT 0 CHECK (item_index BETWEEN 0 AND 5),
+          ADD UNIQUE(update_id,item_index)`);
+        await database.query('INSERT INTO schema_migrations(version) VALUES(13)');
+      }
     });
   }
 

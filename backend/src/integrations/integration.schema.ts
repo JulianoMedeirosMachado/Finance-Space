@@ -110,3 +110,20 @@ export const entryProposalSchema = z
   })
   .strict();
 export type EntryProposal = z.infer<typeof entryProposalSchema>;
+
+export const maxTelegramEntries = 6;
+export const entryResponseSchema = z.union([
+  entryProposalSchema,
+  z.strictObject({
+    entries: z
+      .array(
+        entryProposalSchema.extend({
+          sourceText: z.string().trim().min(1).max(1500).optional(),
+        }),
+      )
+      .min(2)
+      .max(maxTelegramEntries),
+  }),
+  z.strictObject({ clarification: z.string().trim().min(1).max(400) }),
+]);
+export type EntryResponse = z.infer<typeof entryResponseSchema>;

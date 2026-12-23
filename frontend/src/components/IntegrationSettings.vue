@@ -382,6 +382,13 @@ async function saveInsights() {
         <p class="field-hint">
           {{
             t(
+              'Envie até 6 lançamentos por mensagem, um por linha ou na mesma frase. Exemplo: “Padaria 12,50 no VA e gasolina 80 no cartão ML”. Confira cada item ou confirme todos os pendentes.',
+            )
+          }}
+        </p>
+        <p class="field-hint">
+          {{
+            t(
               'Para dividir uma compra, cite de 2 a 8 participantes cadastrados, incluindo "eu" se você participar. Ex.: "Gás 150, eu, ParticipantA e ParticipantB, cartão ML, 3x; ParticipantA paga 50%". Sem percentuais, a divisão é igual; percentuais parciais deixam o restante para os demais. Confira todas as partes na prévia antes de confirmar.',
             )
           }}

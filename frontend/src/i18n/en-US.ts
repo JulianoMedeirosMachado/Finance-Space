@@ -1,4 +1,6 @@
 export const english: Record<string, string> = {
+  'Envie até 6 lançamentos por mensagem, um por linha ou na mesma frase. Exemplo: “Padaria 12,50 no VA e gasolina 80 no cartão ML”. Confira cada item ou confirme todos os pendentes.':
+    'Send up to 6 entries per message, one per line or in a sentence. For example, “Bakery 12.50 on meal allowance and fuel 80 on card ML”. Review each item or confirm all pending entries.',
   'Escolha um modelo de texto compatível com JSON, sem o sufixo :online. Desative a busca na web nas configurações do OpenRouter.':
     'Choose a text model that supports JSON, without the :online suffix. Turn off web search in your OpenRouter settings.',
   'Solicitar retenção zero de dados (ZDR)': 'Request zero data retention (ZDR)',
